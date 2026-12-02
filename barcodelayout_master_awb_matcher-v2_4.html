@@ -358,12 +358,14 @@ async function readAwbFile(file){
 }
 
 async function ensureApiData(forceRefresh=false){
- if(apiLoaded&&!forceRefresh)return true;
+ if(apiLoaded&&!forceRefresh&&Array.isArray(apiCache)&&apiCache.length>0)return true;
  const err=document.getElementById('error-box');
  err.style.display='none';
  setApiStatus(false,'Fetching API records…');
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),25000);
  try{
-  const response=await fetch(API_URL,{cache:'no-store'});
+  const response=await fetch(API_URL,{cache:'no-store',signal:controller.signal});
   if(!response.ok)throw new Error(`HTTP ${response.status}`);
   const data=await response.json();
   if(!Array.isArray(data))throw new Error('API response is not a shipment array');
@@ -373,10 +375,54 @@ async function ensureApiData(forceRefresh=false){
   return true;
  }catch(e){
   console.error(e);
+  apiLoaded=false;
+  const msg=e.name==='AbortError'?'Request timed out while loading sheet rows':e.message;
   setApiStatus(false,'API unavailable · Fallback ready');
-  err.textContent='Unable to fetch API data: '+e.message+' — Unmatched fallback labels can still be generated for entered AWBs.';
+  err.textContent='Unable to fetch API data: '+msg+' — Unmatched fallback labels can still be generated for entered AWBs.';
   err.style.display='block';
   return false;
+ }finally{
+  clearTimeout(timer);
+ }
+}
+
+async function matchAwbList(){
+ const status=document.getElementById('awb-match-status'),chunks=[document.getElementById('awb-batch-input').value];
+ const matchBtn=document.getElementById('btn-match-awbs');
+ matchBtn.disabled=true;
+ try{
+  const files=[...document.getElementById('awb-file-input').files];
+  for(const file of files)chunks.push(await readAwbFile(file));
+  const tokens=extractAwbTokens(chunks.join('\n'));
+  if(!tokens.length){status.textContent='No AWB-like values found. Paste AWBs or choose a supported file.';toast('No AWBs detected');return}
+  status.textContent='Checking API for matching shipments…';
+  const apiOk=await ensureApiData(false);
+  const lookup=new Map();
+  apiCache.forEach(record=>{const key=normalizeAwb(record.awb_number);if(key&&!lookup.has(key))lookup.set(key,record)});
+  const resultRecords=[];
+  let matchedCount=0,fallbackCount=0;
+  tokens.forEach(token=>{
+   const found=lookup.get(token);
+   if(found){
+    resultRecords.push(found);
+    matchedCount++;
+   }else{
+    resultRecords.push(buildFallbackRecord(token));
+    fallbackCount++;
+   }
+  });
+  allRecords=resultRecords;
+  selectedAwbs=new Set(allRecords.map(r=>String(r.awb_number||'')));
+  populateClientFilter();
+  renderTable();
+  status.textContent=`${tokens.length} AWBs · ${matchedCount} matched from API (${apiCache.length} in sheet) · ${fallbackCount} fallback`+(apiOk?'':' [API check failed]');
+  toast(`Prepared ${tokens.length} AWBs (${matchedCount} matched, ${fallbackCount} fallback)`);
+ }catch(error){
+  console.error(error);
+  status.textContent='File read failed: '+error.message;
+  toast('Could not read selected file');
+ }finally{
+  matchBtn.disabled=false;
  }
 }
 
