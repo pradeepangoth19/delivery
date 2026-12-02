@@ -616,15 +616,15 @@
 
                 async function syncPhase2ToSheetDB() {
                     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyi01AK2Ndvc9tszXdZDwQBHxbDBm1YZSbCDmDgpKpHeDGvmcuQmkPDB-LTLUJB-BtrPA/exec';
-
+                
                     const phase2Records = parsedRecords.filter(r => {
                         const isCod = String(r.paymentMode || '').toUpperCase() === 'COD';
                         const amount = Number(r.codAmount) || 0;
                         return isCod && amount > 200;
                     });
-
+                
                     if (phase2Records.length === 0) return;
-
+                
                     const rowsToUpload = phase2Records.map(r => ({
                         awb_number: r.awb,
                         customer_name: r.customerName,
@@ -635,23 +635,23 @@
                         client_order_id: r.clientOrderId,
                         client: r.client
                     }));
-
+                
                     try {
                         const response = await fetch(APPS_SCRIPT_URL, {
                             method: 'POST',
                             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                             body: JSON.stringify({ data: rowsToUpload })
                         });
-
+                
                         if (!response.ok) throw new Error("Failed to save data to Google Sheets");
-
-                        // Fetch all rows via GET to get the exact cumulative count
-                        const getRes = await fetch(APPS_SCRIPT_URL);
-                        const allRows = await getRes.json();
-                        const totalCumulative = Array.isArray(allRows) ? allRows.length : rowsToUpload.length;
-
-                        showToast(`Phase 2 Saved: ${rowsToUpload.length} new records! Total in DB: ${totalCumulative}`, "success");
-
+                
+                        const result = await response.json();
+                        if (result.status === "error") {
+                            throw new Error(result.message || "Apps Script returned an error");
+                        }
+                
+                        showToast(`Phase 2 Saved: ${result.added} added, ${result.skipped} skipped! Total in DB: ${result.total}`, "success");
+                
                     } catch (error) {
                         console.error("Cloud Sync Error:", error);
                         showToast("Cloud Sync Error: " + error.message, "error");
