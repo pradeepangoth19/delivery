@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamic Target AWB Set & Scanner</title>
+  <style>
+    :root {
+      --bg: #f8eef1;
+      --panel: #fdf6f8;
+      --panel-2: #f4e6eb;
+      --text: #38252c;
+      --muted: #7a5c66;
+      --border: #e5cad3;
+      --accent: #c95d7e;
+      --accent-hover: #b24869;
+      --ok: #2e8b64;
+      --ok-bg: #e4f3ec;
+      --warn: #b46b24;
+      --warn-bg: #f9eee0;
+      --err: #c24656;
+      --err-bg: #fbe8eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 20px;
+      line-height: 1.45;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 100%;
+      display: grid;
+      gap: 14px;
+    }
+
+    header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(130, 65, 86, 0.04);
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #4a2330;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .status-pill {
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      background: var(--panel-2);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .status-pill.complete {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: #b7decb;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 760px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      box-shadow: 0 2px 6px rgba(130, 65, 86, 0.03);
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-top: 2px;
+      color: #4a2330;
+    }
+
+    .progress-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 9px;
+      background: var(--panel-2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #d87a96, #2e8b64);
+      transition: width 0.25s ease;
+    }
+
+    /* Section 1 full-width row: Target Input + Compact Target List + Compact Remaining List side-by-side */
+    .section1-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.82fr 0.82fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1050px) {
+      .section1-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(130, 65, 86, 0.04);
+      min-width: 0;
+    }
+
+    .card.compact {
+      padding: 12px 14px;
+      gap: 8px;
+    }
+
+    .card h2 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #4a2330;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card.compact h2 {
+      font-size: 0.88rem;
+    }
+
+    .step-badge {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86rem;
+    }
+
+    input[type="text"]::placeholder, textarea::placeholder {
+      color: #9e7e89;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #faf0f3;
+    }
+
+    textarea.target-area {
+      min-height: 78px;
+      height: 78px;
+      resize: vertical;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      text-align: center;
+      background: var(--panel-2);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: #f2dce3;
+    }
+
+    .dropzone p {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .dropzone strong {
+      color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fdf6f8;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      border-color: var(--accent);
+      background: #eed9e0;
+    }
+
+    button.success {
+      background: var(--ok);
+      color: #f4fbf8;
+    }
+
+    button.success:hover {
+      background: #247352;
+    }
+
+    .compact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      height: 158px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .awb-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+    }
+
+    .awb-chip.found {
+      border-color: #b7decb;
+      background: var(--ok-bg);
+      color: #1f6347;
+    }
+
+    .badge {
+      font-family: system-ui, sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .badge-found {
+      background: #cde9dc;
+      color: #1f6347;
+    }
+
+    .badge-rem {
+      background: #e9d5dc;
+      color: var(--muted);
+    }
+
+    .rem-box {
+      height: 158px;
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      resize: none;
+    }
+
+    .quick-scan-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .log-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      height: 190px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .log-item {
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: var(--panel);
+      border-left: 3px solid var(--border);
+      word-break: break-word;
+      white-space: pre-line;
+    }
+
+    .log-match { border-left-color: var(--ok); background: var(--ok-bg); color: #1f6347; }
+    .log-dup { border-left-color: var(--warn); background: var(--warn-bg); color: #874e18; }
+    .log-miss { border-left-color: var(--err); background: var(--err-bg); color: #91303d; }
+    .log-info { border-left-color: var(--accent); background: #f9eef2; color: #5c3240; }
+
+    .hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-align: center;
+      padding: 18px 8px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: var(--panel-2);
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Dynamic Target AWB Set & Scanner</h1>
+        <p>Text (space, comma, semicolon, tab, newline) or File (.txt, .json, .xml, and .csv using <strong>AWB Number</strong> column)</p>
+      </div>
+      <div id="statusPill" class="status-pill">WAITING FOR TARGETS</div>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Target Total</div>
+        <div id="statTarget" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Found</div>
+        <div id="statFound" class="stat-value">0 / 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Remaining</div>
+        <div id="statRem" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Duplicates</div>
+        <div id="statDup" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Not In Target</div>
+        <div id="statMiss" class="stat-value">0</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar-bg">
+        <div id="progressFill" class="progress-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- SECTION 1: SET TARGET AWBS + COMPACT TARGET LIST + COMPACT REMAINING LIST SIDE BY SIDE -->
+    <div class="section1-grid">
+      <section class="card">
+        <h2>
+          <span>1. Set Target AWBs (Search Pool)</span>
+          <span class="step-badge">INPUT TARGETS</span>
+        </h2>
+
+        <textarea
+          id="targetInput"
+          class="target-area"
+          placeholder="Paste or type target AWBs (space, comma, semicolon, tab, newline) + Enter or Process..."
+        ></textarea>
+
+        <div class="btn-row">
+          <button id="processTargetBtn" type="button">Process Target Input</button>
+          <button id="appendTargetBtn" type="button" class="secondary">Append Targets</button>
+          <button id="clearTargetInputBtn" type="button" class="secondary">Clear</button>
+        </div>
+
+        <div id="targetDropzone" class="dropzone">
+          <input id="targetFileInput" type="file" accept=".txt,.csv,.json,.xml,text/*" hidden />
+          <p><strong>Click to upload</strong> or drag & drop <strong>.txt</strong>, <strong>.csv</strong> (<strong>AWB Number</strong> col), <strong>.json</strong>, <strong>.xml</strong></p>
+        </div>
+      </section>
+
+      <section class="card compact">
+        <h2>
+          <span>Target AWB List (<span id="targetCountTitle">0</span>)</span>
+          <span class="hint">Status</span>
+        </h2>
+        <div id="targetList" class="compact-list">
+          <div class="empty-state">No target AWBs set yet.</div>
+        </div>
+      </section>
+
+      <section class="card compact">
+        <h2>
+          <span>Remaining AWBs (<span id="remCountTitle">0</span>)</span>
+          <span class="hint">1 per line</span>
+        </h2>
+        <textarea
+          id="remainingBox"
+          class="rem-box"
+          readonly
+          placeholder="Remaining AWBs (one AWB per line)..."
+        ></textarea>
+        <div class="btn-row">
+          <button id="copyRemBtn" type="button" class="secondary">Copy Rem</button>
+          <button id="downloadRemBtn" type="button" class="secondary">Save remaining_awbs.txt</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- SECTION 2: FULL-WIDTH SCAN / SEARCH AGAINST TARGET AWBS -->
+    <section class="card">
+      <h2>
+        <span>2. Scan / Search Against Target AWBs</span>
+        <span class="step-badge">SCAN & MATCH</span>
+      </h2>
+
+      <div class="quick-scan-row">
+        <input
+          id="scanInput"
+          type="text"
+          placeholder="Scan or search AWB (single, space/comma/newline batch) or type rem / list + Enter..."
+        />
+        <button id="scanBtn" type="button">Search / Scan</button>
+      </div>
+
+      <div class="btn-row">
+        <button id="cmdRemBtn" type="button" class="secondary">REM (Remaining)</button>
+        <button id="cmdListBtn" type="button" class="secondary">LIST (Found)</button>
+        <button id="downloadFoundBtn" type="button" class="success">Download found_awbs.txt</button>
+        <button id="copyFoundBtn" type="button" class="secondary">Copy Found</button>
+        <button id="resetAllBtn" type="button" class="secondary">Reset All</button>
+      </div>
+
+      <div id="logBox" class="log-box"></div>
+    </section>
+  </div>
+
+  <script>
+    let targetAwbs = [];
+    let targetSet = new Set();
+    let foundSet = new Set();
+    const foundOrder = [];
+    let duplicateCount = 0;
+    let missCount = 0;
+
+    const targetInput = document.getElementById("targetInput");
+    const processTargetBtn = document.getElementById("processTargetBtn");
+    const appendTargetBtn = document.getElementById("appendTargetBtn");
+    const clearTargetInputBtn = document.getElementById("clearTargetInputBtn");
+    const targetFileInput = document.getElementById("targetFileInput");
+    const targetDropzone = document.getElementById("targetDropzone");
+
+    const scanInput = document.getElementById("scanInput");
+    const scanBtn = document.getElementById("scanBtn");
+    const cmdRemBtn = document.getElementById("cmdRemBtn");
+    const cmdListBtn = document.getElementById("cmdListBtn");
+    const downloadFoundBtn = document.getElementById("downloadFoundBtn");
+    const copyFoundBtn = document.getElementById("copyFoundBtn");
+    const resetAllBtn = document.getElementById("resetAllBtn");
+    const logBox = document.getElementById("logBox");
+    const targetList = document.getElementById("targetList");
+    const remainingBox = document.getElementById("remainingBox");
+    const copyRemBtn = document.getElementById("copyRemBtn");
+    const downloadRemBtn = document.getElementById("downloadRemBtn");
+
+    function getTimestamp() {
+      return new Date().toTimeString().slice(0, 8);
+    }
+
+    function addLog(message, type = "info") {
+      const div = document.createElement("div");
+      div.className = `log-item log-${type}`;
+      div.textContent = `[${getTimestamp()}] ${message}`;
+      logBox.prepend(div);
+    }
+
+    function splitDelimited(text) {
+      return text
+        .split(/[\s,;|\t"'<>]+/)
+        .map((token) => token.trim().toUpperCase())
+        .filter(Boolean);
+    }
+
+    function parseCsvRow(line, delimiter = ",") {
+      const cells = [];
+      let current = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          cells.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      cells.push(current.trim());
+      return cells;
+    }
+
+    function extractFromCsvAwbColumn(rawText) {
+      const lines = rawText
+        .replace(/^\uFEFF/, "")
+        .split(/\r?\n/)
+        .filter((line) => line.trim().length > 0);
+
+      if (!lines.length) return { tokens: [], error: "CSV file is empty." };
+
+      const headerLine = lines[0];
+      const delimiter =
+        headerLine.includes(",") ? "," :
+        headerLine.includes(";") ? ";" :
+        headerLine.includes("\t") ? "\t" : ",";
+
+      const headers = parseCsvRow(headerLine, delimiter).map((h) =>
+        h.replace(/^["']|["']$/g, "").trim().toLowerCase()
+      );
+
+      const colIndex = headers.findIndex((h) => h === "awb number");
+      if (colIndex === -1) {
+        return {
+          tokens: [],
+          error: 'Column named "AWB Number" not found in CSV header.'
+        };
+      }
+
+      const tokens = [];
+      for (let i = 1; i < lines.length; i++) {
+        const row = parseCsvRow(lines[i], delimiter);
+        if (row[colIndex] !== undefined) {
+          const val = row[colIndex].replace(/^["']|["']$/g, "").trim().toUpperCase();
+          if (val) tokens.push(val);
+        }
+      }
+
+      return { tokens, error: null };
+    }
+
+    function extractTokensFromContent(rawText, fileName = "") {
+      const lowerName = fileName.toLowerCase();
+      const trimmed = rawText.trim();
+      if (!trimmed) return { tokens: [], error: "File is empty." };
+
+      if (lowerName.endsWith(".csv")) {
+        return extractFromCsvAwbColumn(rawText);
+      }
+
+      if (lowerName.endsWith(".json") || trimmed.startsWith("{") || trimmed.startsWith("[")) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          const strings = [];
+          const walk = (val) => {
+            if (typeof val === "string") {
+              strings.push(val);
+            } else if (Array.isArray(val)) {
+              val.forEach(walk);
+            } else if (val && typeof val === "object") {
+              Object.values(val).forEach(walk);
+            }
+          };
+          walk(parsed);
+          return { tokens: strings.flatMap((s) => splitDelimited(s)), error: null };
+        } catch {}
+      }
+
+      if (lowerName.endsWith(".xml") || trimmed.startsWith("<")) {
+        try {
+          const parser = new DOMParser();
+          const xmlDoc = parser.parseFromString(trimmed, "application/xml");
+          const parserError = xmlDoc.querySelector("parsererror");
+          if (!parserError && xmlDoc.documentElement) {
+            return { tokens: splitDelimited(xmlDoc.documentElement.textContent || ""), error: null };
+          }
+        } catch {}
+      }
+
+      return { tokens: splitDelimited(trimmed), error: null };
+    }
+
+    function getRemainingList() {
+      return targetAwbs.filter((awb) => !foundSet.has(awb));
+    }
+
+    function setTargets(tokens, append = false, sourceLabel = "input") {
+      const cleaned = tokens.filter((t) => t !== "REM" && t !== "LIST");
+      if (!cleaned.length) {
+        addLog(`No valid AWB tokens found in ${sourceLabel}.`, "dup");
+        return;
+      }
+
+      if (!append) {
+        targetAwbs = [];
+        targetSet = new Set();
+        foundSet = new Set();
+        foundOrder.length = 0;
+        duplicateCount = 0;
+        missCount = 0;
+      }
+
+      let addedCount = 0;
+      for (const token of cleaned) {
+        if (!targetSet.has(token)) {
+          targetSet.add(token);
+          targetAwbs.push(token);
+          addedCount += 1;
+        }
+      }
+
+      addLog(
+        `${append ? "Appended" : "Set"} ${addedCount} unique target AWB(s) from ${sourceLabel}. Total targets: ${targetAwbs.length}.`,
+        "info"
+      );
+      renderUI();
+      scanInput.focus();
+    }
+
+    function showRemaining() {
+      if (!targetAwbs.length) {
+        addLog("No target AWBs set yet.", "dup");
+        return;
+      }
+      const remaining = getRemainingList();
+      addLog(`[REMAINING: ${remaining.length}]\n${remaining.length ? remaining.join("\n") : "None"}`, "info");
+    }
+
+    function showFound() {
+      addLog(`[FOUND: ${foundOrder.length}/${targetAwbs.length}]\n${foundOrder.length ? foundOrder.join("\n") : "None"}`, "info");
+    }
+
+    function handleSingleScan(code) {
+      if (!code) return;
+
+      if (code === "REM") {
+        showRemaining();
+        return;
+      }
+
+      if (code === "LIST") {
+        showFound();
+        return;
+      }
+
+      if (!targetAwbs.length) {
+        addLog(`Cannot match "${code}" — please set Target AWBs first.`, "dup");
+        return;
+      }
+
+      if (targetSet.has(code)) {
+        if (foundSet.has(code)) {
+          duplicateCount += 1;
+          addLog(`[DUPLICATE] ${code} already found (${foundSet.size}/${targetAwbs.length}).`, "dup");
+        } else {
+          foundSet.add(code);
+          foundOrder.push(code);
+          const remCount = targetAwbs.length - foundSet.size;
+          addLog(`[MATCH #${foundSet.size}/${targetAwbs.length}] ${code} | ${remCount} left`, "match");
+          if (foundSet.size === targetAwbs.length) {
+            addLog(`COMPLETE! All ${targetAwbs.length} target AWBs found.`, "match");
+          }
+        }
+      } else {
+        missCount += 1;
+        addLog(`[NOT IN TARGET] ${code} (${foundSet.size}/${targetAwbs.length} found so far).`, "miss");
+      }
+    }
+
+    function processScanTokens(tokens) {
+      if (!tokens.length) return;
+      tokens.forEach((t) => handleSingleScan(t));
+      renderUI();
+    }
+
+    function renderUI() {
+      const total = targetAwbs.length;
+      const foundCount = foundSet.size;
+      const remaining = getRemainingList();
+      const remCount = remaining.length;
+      const pct = total > 0 ? Math.round((foundCount / total) * 100) : 0;
+
+      document.getElementById("statTarget").textContent = `${total}`;
+      document.getElementById("statFound").textContent = `${foundCount} / ${total}`;
+      document.getElementById("statRem").textContent = `${remCount}`;
+      document.getElementById("statDup").textContent = `${duplicateCount}`;
+      document.getElementById("statMiss").textContent = `${missCount}`;
+      document.getElementById("targetCountTitle").textContent = `${total}`;
+      document.getElementById("remCountTitle").textContent = `${remCount}`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+
+      remainingBox.value = remaining.join("\n");
+
+      const pill = document.getElementById("statusPill");
+      if (total === 0) {
+        pill.textContent = "WAITING FOR TARGETS";
+        pill.classList.remove("complete");
+      } else if (foundCount === total) {
+        pill.textContent = "COMPLETE";
+        pill.classList.add("complete");
+      } else {
+        pill.textContent = "IN PROGRESS";
+        pill.classList.remove("complete");
+      }
+
+      targetList.innerHTML = "";
+      if (!total) {
+        targetList.innerHTML = `<div class="empty-state">No target AWBs set yet.</div>`;
+        return;
+      }
+
+      targetAwbs.forEach((awb) => {
+        const isFound = foundSet.has(awb);
+        const chip = document.createElement("div");
+        chip.className = `awb-chip ${isFound ? "found" : ""}`;
+
+        const codeSpan = document.createElement("span");
+        codeSpan.textContent = awb;
+
+        const badge = document.createElement("span");
+        badge.className = `badge ${isFound ? "badge-found" : "badge-rem"}`;
+        badge.textContent = isFound ? "FOUND" : "PENDING";
+
+        chip.appendChild(codeSpan);
+        chip.appendChild(badge);
+        targetList.appendChild(chip);
+      });
+    }
+
+    function handleTargetFile(file, append = false) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = String(e.target?.result || "");
+        const { tokens, error } = extractTokensFromContent(content, file.name);
+        if (error) {
+          addLog(`Error in "${file.name}": ${error}`, "miss");
+          return;
+        }
+        setTargets(tokens, append, `"${file.name}"`);
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadTextFile(lines, filename) {
+      const content = lines.join("\n") + (lines.length ? "\n" : "");
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      addLog(`Downloaded ${filename} (${lines.length} AWB(s)).`, "info");
+    }
+
+    async function copyLines(lines, label) {
+      if (!lines.length) {
+        addLog(`No ${label} AWBs to copy.`, "dup");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        addLog(`Copied ${lines.length} ${label} AWB(s) (one per line) to clipboard.`, "info");
+      } catch {
+        addLog("Clipboard access blocked by browser.", "miss");
+      }
+    }
+
+    function resetAll() {
+      targetAwbs = [];
+      targetSet = new Set();
+      foundSet = new Set();
+      foundOrder.length = 0;
+      duplicateCount = 0;
+      missCount = 0;
+      targetInput.value = "";
+      scanInput.value = "";
+      remainingBox.value = "";
+      logBox.innerHTML = "";
+      addLog("Reset complete. Enter new Target AWBs to begin.", "info");
+      renderUI();
+    }
+
+    targetInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        setTargets(splitDelimited(targetInput.value), false, "text input");
+      }
+    });
+
+    processTargetBtn.addEventListener("click", () => {
+      setTargets(splitDelimited(targetInput.value), false, "text input");
+    });
+
+    appendTargetBtn.addEventListener("click", () => {
+      setTargets(splitDelimited(targetInput.value), true, "text input");
+    });
+
+    clearTargetInputBtn.addEventListener("click", () => {
+      targetInput.value = "";
+      targetInput.focus();
+    });
+
+    targetDropzone.addEventListener("click", () => targetFileInput.click());
+    targetFileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (file) handleTargetFile(file, false);
+      targetFileInput.value = "";
+    });
+
+    targetDropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      targetDropzone.classList.add("dragover");
+    });
+
+    targetDropzone.addEventListener("dragleave", () => {
+      targetDropzone.classList.remove("dragover");
+    });
+
+    targetDropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      targetDropzone.classList.remove("dragover");
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handleTargetFile(file, false);
+    });
+
+    scanInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const raw = scanInput.value;
+        scanInput.value = "";
+        processScanTokens(splitDelimited(raw));
+      }
+    });
+
+    scanBtn.addEventListener("click", () => {
+      const raw = scanInput.value;
+      scanInput.value = "";
+      processScanTokens(splitDelimited(raw));
+      scanInput.focus();
+    });
+
+    cmdRemBtn.addEventListener("click", showRemaining);
+    cmdListBtn.addEventListener("click", showFound);
+    downloadFoundBtn.addEventListener("click", () => downloadTextFile(foundOrder, "found_awbs.txt"));
+    copyFoundBtn.addEventListener("click", () => copyLines(foundOrder, "found"));
+    copyRemBtn.addEventListener("click", () => copyLines(getRemainingList(), "remaining"));
+    downloadRemBtn.addEventListener("click", () => downloadTextFile(getRemainingList(), "remaining_awbs.txt"));
+    resetAllBtn.addEventListener("click", resetAll);
+
+    addLog('Ready. Set Target AWBs via text or file (.csv reads "AWB Number" column).', "info");
+    renderUI();
+  </script>
+</body>
+</html>
