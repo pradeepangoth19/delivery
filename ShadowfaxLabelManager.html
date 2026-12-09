@@ -555,8 +555,8 @@ tbody tr:hover{background:#fafbff}
   min-width:0;
 }
 .lbl-dm-box{
-  width:25.5mm;
-  height:25.5mm;
+  width:20mm;
+  height:20mm;
   max-width:100%;
   max-height:100%;
   display:flex;
@@ -590,15 +590,15 @@ tbody tr:hover{background:#fafbff}
   color:#111;
 }
 .lbl-barcode-svg{
-  width:95%;
-  height:9.4mm;
+  width:85%;
+  height:7mm;
   display:block;
 }
 
 /* Lower section: Product Details + TAX INVOICE + BILL TO / Sold by */
 .lbl-lower{
   height:29.5%;
-  display:flex;
+  display:flex;JsBarcode
   flex-direction:column;
   justify-content:space-between;
   min-height:0;
@@ -1427,7 +1427,7 @@ function createDataMatrix(awb){
     return bwipjs.toSVG({
       bcid: 'datamatrix',
       text: String(awb),
-      scale: 3,
+      scale: 2,
       padding: 1
     });
   }
@@ -1611,8 +1611,8 @@ function generateLabels(){
         format: 'CODE128',
         displayValue: false,
         margin: 0,
-        width: 2,
-        height: 50,
+        width: 1.5,
+        height: 36,
         lineColor: '#000',
         background: '#fff'
       });
