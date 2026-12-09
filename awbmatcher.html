@@ -438,7 +438,7 @@
         <p>Text (space, comma, semicolon, tab, newline) or File (.txt, .json, .xml, and .csv using <strong>AWB Number</strong> column)</p>
       </div>
       <div class="header-controls">
-        <button id="soundToggleBtn" type="button" class="sound-btn" title="Toggle scan audio alerts">🔊 Sound: ON</button>
+        <button id="soundToggleBtn" type="button" class="sound-btn" title="Toggle scan TTS & audio alerts">🔊 Sound: ON</button>
         <div id="statusPill" class="status-pill">WAITING FOR TARGETS</div>
       </div>
     </header>
@@ -563,6 +563,7 @@
     let missCount = 0;
     let soundEnabled = true;
     let audioCtx = null;
+    let selectedLadyVoice = null;
 
     const targetInput = document.getElementById("targetInput");
     const processTargetBtn = document.getElementById("processTargetBtn");
@@ -585,6 +586,65 @@
     const downloadRemBtn = document.getElementById("downloadRemBtn");
     const soundToggleBtn = document.getElementById("soundToggleBtn");
 
+    function pickLadyVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+
+      const femaleHints = [
+        "female", "woman", "girl", "lady",
+        "aria", "ava", "claire", "elena", "emma", "fiona", "hazel",
+        "heera", "iris", "jenny", "zira", "samantha", "victoria",
+        "karen", "moira", "tessa", "veena", "aditi", "raveena",
+        "google uk english female", "google us english", "microsoft zira", "microsoft aria"
+      ];
+
+      const scored = voices
+        .map((v) => {
+          const name = (v.name || "").toLowerCase();
+          const lang = (v.lang || "").toLowerCase();
+          let score = 0;
+          if (lang.startsWith("en")) score += 5;
+          if (lang.includes("in") || lang.includes("gb") || lang.includes("us")) score += 2;
+          for (const hint of femaleHints) {
+            if (name.includes(hint)) score += 15;
+          }
+          if (name.includes("male") || name.includes("david") || name.includes("mark") || name.includes("rishi") || name.includes("george")) {
+            score -= 20;
+          }
+          return { voice: v, score };
+        })
+        .sort((a, b) => b.score - a.score);
+
+      return scored[0]?.voice || voices[0];
+    }
+
+    if ("speechSynthesis" in window) {
+      selectedLadyVoice = pickLadyVoice();
+      window.speechSynthesis.onvoiceschanged = () => {
+        selectedLadyVoice = pickLadyVoice();
+      };
+    }
+
+    function speakFastLady(text, pitch = 1.18) {
+      if (!soundEnabled) return;
+      if (!("speechSynthesis" in window)) return;
+      try {
+        if (!selectedLadyVoice) {
+          selectedLadyVoice = pickLadyVoice();
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        if (selectedLadyVoice) {
+          utterance.voice = selectedLadyVoice;
+        }
+        utterance.rate = 1.48;
+        utterance.pitch = pitch;
+        utterance.volume = 1.0;
+        window.speechSynthesis.speak(utterance);
+      } catch {}
+    }
+
     function getAudioContext() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -598,7 +658,7 @@
       return audioCtx;
     }
 
-    function playTone(ctx, freq, startOffset, duration, type = "sine", volume = 0.22) {
+    function playTone(ctx, freq, startOffset, duration, type = "sine", volume = 1.0) {
       const now = ctx.currentTime + startOffset;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -607,38 +667,43 @@
       osc.frequency.setValueAtTime(freq, now);
 
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(volume, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
       osc.connect(gain);
       gain.connect(ctx.destination);
 
       osc.start(now);
-      osc.stop(now + duration + 0.02);
+      osc.stop(now + duration + 0.015);
     }
 
-    function playScanSound(kind) {
+    function playAlertTone(kind) {
       if (!soundEnabled) return;
       const ctx = getAudioContext();
       if (!ctx) return;
 
-      if (kind === "match") {
-        // Pleasant ascending two-tone chime
-        playTone(ctx, 523.25, 0.00, 0.11, "sine", 0.22); // C5
-        playTone(ctx, 783.99, 0.09, 0.18, "sine", 0.25); // G5
-      } else if (kind === "complete") {
-        // Celebratory 3-note major chord arpeggio when 100% matched
-        playTone(ctx, 523.25, 0.00, 0.11, "sine", 0.22); // C5
-        playTone(ctx, 659.25, 0.09, 0.11, "sine", 0.22); // E5
-        playTone(ctx, 1046.50, 0.18, 0.28, "sine", 0.26); // C6
-      } else if (kind === "duplicate") {
-        // Distinct double warning beep
-        playTone(ctx, 440.00, 0.00, 0.09, "triangle", 0.24);
-        playTone(ctx, 440.00, 0.13, 0.11, "triangle", 0.24);
+      if (kind === "duplicate") {
+        playTone(ctx, 460.00, 0.00, 0.06, "triangle", 1.0);
+        playTone(ctx, 460.00, 0.08, 0.07, "triangle", 1.0);
       } else if (kind === "error") {
-        // Low descending buzz for Not In Target / Error
-        playTone(ctx, 240.00, 0.00, 0.13, "sawtooth", 0.16);
-        playTone(ctx, 165.00, 0.11, 0.20, "sawtooth", 0.18);
+        playTone(ctx, 250.00, 0.00, 0.08, "sawtooth", 1.0);
+        playTone(ctx, 160.00, 0.07, 0.12, "sawtooth", 1.0);
+      }
+    }
+
+    function triggerScanFeedback(kind) {
+      if (!soundEnabled) return;
+
+      if (kind === "match") {
+        speakFastLady("Match", 1.2);
+      } else if (kind === "complete") {
+        speakFastLady("Complete", 1.25);
+      } else if (kind === "duplicate") {
+        playAlertTone("duplicate");
+        speakFastLady("Duplicate", 1.15);
+      } else if (kind === "error") {
+        playAlertTone("error");
+        speakFastLady("Not Found", 1.05);
       }
     }
 
@@ -647,7 +712,10 @@
       soundToggleBtn.textContent = soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
       soundToggleBtn.classList.toggle("muted", !soundEnabled);
       if (soundEnabled) {
-        playScanSound("match");
+        selectedLadyVoice = pickLadyVoice();
+        speakFastLady("Ready", 1.2);
+      } else if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
       }
     });
 
@@ -781,7 +849,7 @@
       const cleaned = tokens.filter((t) => t !== "REM" && t !== "LIST");
       if (!cleaned.length) {
         addLog(`No valid AWB tokens found in ${sourceLabel}.`, "dup");
-        playScanSound("error");
+        triggerScanFeedback("error");
         return;
       }
 
@@ -867,23 +935,23 @@
 
     function processScanTokens(tokens) {
       if (!tokens.length) return;
-      let highestPrioritySound = null;
+      let highestPriorityOutcome = null;
       const priority = { error: 3, duplicate: 2, complete: 1, match: 0 };
 
       tokens.forEach((t) => {
         const outcome = handleSingleScan(t);
         if (outcome !== null) {
           if (
-            highestPrioritySound === null ||
-            priority[outcome] > priority[highestPrioritySound]
+            highestPriorityOutcome === null ||
+            priority[outcome] > priority[highestPriorityOutcome]
           ) {
-            highestPrioritySound = outcome;
+            highestPriorityOutcome = outcome;
           }
         }
       });
 
-      if (highestPrioritySound) {
-        playScanSound(highestPrioritySound);
+      if (highestPriorityOutcome) {
+        triggerScanFeedback(highestPriorityOutcome);
       }
       renderUI();
     }
@@ -950,7 +1018,7 @@
         const { tokens, error } = extractTokensFromContent(content, file.name);
         if (error) {
           addLog(`Error in "${file.name}": ${error}`, "miss");
-          playScanSound("error");
+          triggerScanFeedback("error");
           return;
         }
         setTargets(tokens, append, `"${file.name}"`);
