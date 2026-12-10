@@ -598,13 +598,14 @@ tbody tr:hover{background:#fafbff}
 /* Lower section: Product Details + TAX INVOICE + BILL TO / Sold by */
 .lbl-lower{
   height:29.5%;
-  display:flex;JsBarcode
+  display:flex;
   flex-direction:column;
   justify-content:space-between;
   min-height:0;
+  overflow: hidden;
 }
 .lbl-prod-section{
-  padding:0.55mm 1.3mm 0.45mm;
+  padding:0.45mm 1.3mm 0.35mm;
   border-bottom:0.4mm solid #111;
   flex:0 0 auto;
 }
@@ -642,7 +643,7 @@ tbody tr:hover{background:#fafbff}
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:0.35mm 1.3mm;
+  padding:0.25mm 1.3mm;
   border-bottom:0.4mm solid #111;
   background:#fff;
   flex:0 0 auto;
@@ -702,6 +703,12 @@ tbody tr:hover{background:#fafbff}
   inset:0;
   pointer-events:none;
   z-index:2;
+}
+.transit-worn-heavy{
+  color:#111827;
+  letter-spacing:-0.035em;
+  transform:translateX(0.35mm);
+  user-select:none;
 }
 
 @page{size:A4 portrait;margin:0}
@@ -1076,13 +1083,23 @@ function renderOverprintNoiseSvg(seedStr = ''){
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
   const parts = [];
-  for(let i = 0; i < 90; i++){
+  for(let i = 0; i < 300; i++){
     const x = (rand() * 100).toFixed(2);
     const y = (rand() * 100).toFixed(2);
     const w = (0.3 + rand() * 1.4).toFixed(2);
     const hgt = (0.2 + rand() * 0.8).toFixed(2);
     const op = (0.08 + rand() * 0.18).toFixed(2);
     parts.push(`<rect x="${x}%" y="${y}%" width="${w}%" height="${hgt}%" fill="#111" opacity="${op}"/>`);
+  }
+  // Printer roller smudge / skipped horizontal line
+  const smudgeCount = 2;
+  for(let s = 0; s < smudgeCount; s++){
+    const sy = (10 + rand() * 80).toFixed(2);
+    const sx = (rand() * 35).toFixed(2);
+    const sw = (30 + rand() * 55).toFixed(2);
+    const sh = (0.6 + rand() * 1.8).toFixed(2);
+    const sOp = (0.07 + rand() * 0.14).toFixed(2);
+    parts.push(`<rect x="${sx}%" y="${sy}%" width="${sw}%" height="${sh}%" fill="#111" opacity="${sOp}"/>`);
   }
   return `<svg class="overprint-noise-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${parts.join('')}</svg>`;
 }
@@ -1464,6 +1481,8 @@ function buildLabel(row, index){
   const hasApiOrderId = Boolean(row.client_order_id && String(row.client_order_id).trim());
   const orderNo = hasApiOrderId ? String(row.client_order_id).trim() : makeOrderNumber(awb);
   const shouldMaskOrderNo = isFallback || !hasApiOrderId;
+  const billToFlat = `${custName} - ${custAddr.replace(/\n+/g, ', ')}, ${city}, ${state}, ${pincode}`;
+  const billToFlatHtml = isFallback ? overprintText(billToFlat, awb + '-bt') : escapeHtml(billToFlat);
 
   let dmSvg;
   try{
@@ -1485,7 +1504,6 @@ function buildLabel(row, index){
   const prefix = Math.random() < 0.5 ? 'S39' : 'S40';
   const retCode = ret.returnCode || '401208,3603950';
 
-  const billToFlat = `${custName} - ${custAddr.replace(/\n+/g, ', ')}, ${city}, ${state}, ${pincode}`;
   const sellerHtml = `Sold by: ${retHtml}`;
 
   const cell = document.createElement('div');
@@ -1564,7 +1582,7 @@ function buildLabel(row, index){
         <div class="lbl-bottom-split">
           <div class="lbl-bill-to transit-worn">
             <span class="lbl-b-bold">BILL TO / SHIP TO</span><br>
-            ${escapeHtml(billToFlat)}
+            ${billToFlatHtml}
           </div>
           <div class="lbl-sold-by transit-worn">
             ${sellerHtml}
