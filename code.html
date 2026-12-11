@@ -131,15 +131,15 @@
                             <span class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold">2</span>
                             Multi-Criteria Filters & Selection
                         </h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Filter by clients, attempt categories, payment modes, and specific ageing days.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Filter by clients, attempt categories, payment modes, amount, AWB count, and ageing days.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-3">
-                        <!-- Under ₹150 Toggle Filter -->
-                        <label class="inline-flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-900 text-xs px-3 py-1.5 rounded-lg font-semibold cursor-pointer select-none hover:bg-amber-100/70 transition">
-                            <input type="checkbox" id="filter-under-150" class="sr-only peer">
-                            <div class="relative w-8 h-4 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-amber-600"></div>
-                            <span>Under ₹150 Only</span>
-                        </label>
+                        <!-- No. of AWBs Input -->
+                        <div class="inline-flex items-center gap-2 bg-slate-50 border border-slate-300 text-slate-800 text-xs px-3 py-1.5 rounded-lg">
+                            <label for="input-awb-limit" class="font-semibold text-slate-700 whitespace-nowrap">No. of AWBs:</label>
+                            <input type="number" id="input-awb-limit" min="1" placeholder="All" class="w-20 px-2 py-0.5 bg-white border border-slate-300 rounded text-xs font-semibold text-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <button type="button" id="btn-clear-awb-limit" title="Reset to all matching AWBs" class="text-slate-400 hover:text-slate-700 font-bold px-1">×</button>
+                        </div>
 
                         <span class="bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5">
                             <i data-lucide="filter" class="w-3.5 h-3.5"></i>
@@ -186,11 +186,11 @@
                         </div>
                     </div>
 
-                    <!-- Payment Mode Selector -->
+                    <!-- Payment Mode & Amount Selector -->
                     <div class="space-y-2">
                         <div class="flex items-center justify-between">
-                            <label class="text-xs font-bold uppercase tracking-wider text-slate-600">Payment Mode</label>
-                            <span class="text-[11px] text-slate-400">COD vs Prepaid</span>
+                            <label class="text-xs font-bold uppercase tracking-wider text-slate-600">Payment Mode & Amount</label>
+                            <span class="text-[11px] text-slate-400">Select / Deselect</span>
                         </div>
                         <div id="filter-payment-container" class="flex flex-col gap-2 p-2 bg-slate-50 border border-slate-200 rounded-lg">
                             <label class="flex items-center space-x-2.5 p-2 bg-white border border-slate-200 rounded-md cursor-pointer hover:bg-indigo-50/50 transition">
@@ -200,6 +200,10 @@
                             <label class="flex items-center space-x-2.5 p-2 bg-white border border-slate-200 rounded-md cursor-pointer hover:bg-indigo-50/50 transition">
                                 <input type="checkbox" id="filter-payment-prepaid" value="Prepaid" checked class="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4">
                                 <span class="font-medium text-slate-700 text-xs">Prepaid</span>
+                            </label>
+                            <label class="flex items-center space-x-2.5 p-2 bg-white border border-amber-200 rounded-md cursor-pointer hover:bg-amber-50/50 transition">
+                                <input type="checkbox" id="filter-under-150" value="under150" class="rounded text-amber-600 focus:ring-amber-500 w-4 h-4">
+                                <span class="font-medium text-amber-900 text-xs">Under ₹150 Only</span>
                             </label>
                         </div>
                     </div>
@@ -295,7 +299,7 @@
                     </div>
                     <div>
                         <h3 class="text-base font-bold text-slate-900">Print Barcode Batch Splitting</h3>
-                        <p class="text-xs text-slate-500">Split large barcode counts into printable parts (Strict 8 per page)</p>
+                        <p class="text-xs text-slate-500">Set AWB count and split into printable parts (Strict 8 per page)</p>
                     </div>
                 </div>
                 <button id="btn-close-print-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition">
@@ -305,12 +309,17 @@
 
             <div class="space-y-4">
                 <div class="bg-indigo-50/60 border border-indigo-100 p-3 rounded-xl flex items-center justify-between text-xs text-indigo-900">
-                    <span>Total Barcodes Ready:</span>
+                    <span>Total Barcodes Ready (After AWB Limit):</span>
                     <span id="modal-total-barcodes" class="font-bold text-sm">0</span>
                 </div>
 
                 <div class="space-y-1.5">
-                    <label class="text-xs font-semibold text-slate-700 block">In how many parts do you want to split this print job?</label>
+                    <label for="modal-awb-limit" class="text-xs font-semibold text-slate-700 block">Number of AWBs to take (leave empty for all matching):</label>
+                    <input type="number" id="modal-awb-limit" min="1" placeholder="e.g. 50" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="input-split-parts" class="text-xs font-semibold text-slate-700 block">In how many parts do you want to split this print job?</label>
                     <div class="flex items-center gap-2">
                         <input type="number" id="input-split-parts" min="1" max="50" value="1" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                         <button id="btn-recalculate-splits" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow-sm transition shrink-0 flex items-center gap-1.5">
@@ -334,7 +343,6 @@
 
     <!-- Application Script -->
     <script>
-        // Sample JSON Dataset matching exact structure
         const SAMPLE_DATA = {
             "message": "Success",
             "customer_delivery_data": [
@@ -364,34 +372,8 @@
         let filterPaymentCOD = true;
         let filterPaymentPrepaid = true;
         let filterUnder150 = false;
+        let awbLimitCount = null;
 
-        // Known Client Names to ensure consistent formatting
-        const KNOWN_CLIENTS = [
-            "Shadowfax 360 | Creative decor",
-            "Traya - Regular",
-            "FTPL",
-            "Snapdeal_marketplace",
-            "Flipkart MH Handover",
-            "ShipDelight Express",
-            "Kartrocket",
-            "AJIO",
-            "FirstCry",
-            "Meesho Heavy",
-            "Meesho - Exchange",
-            "Kartrocket DS",
-            "Swift Premium",
-            "Shiprocket Flat",
-            "Shiprocket Dropship",
-            "Shadowfax 360 | Transpoship",
-            "Fixfeels_Brands",
-            "Dermatouch",
-            "Pilgrim-Regular",
-            "Eshop Box MP",
-            "Platinum RX-Express",
-            "Sharkship"
-        ];
-
-        // Initialize
         document.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
             initEventListeners();
@@ -422,10 +404,38 @@
             document.getElementById('btn-select-all-ageing').addEventListener('click', selectAllAgeing);
             document.getElementById('btn-deselect-all-ageing').addEventListener('click', deselectAllAgeing);
             document.getElementById('btn-copy-awbs').addEventListener('click', copyFilteredAWBs);
-            
+
+            // Under ₹150 checkbox
             document.getElementById('filter-under-150').addEventListener('change', (e) => {
                 filterUnder150 = e.target.checked;
                 applyFiltersAndRender();
+            });
+
+            // Number of AWBs inputs (Filter bar + Print modal synced)
+            const filterAwbInput = document.getElementById('input-awb-limit');
+            const modalAwbInput = document.getElementById('modal-awb-limit');
+
+            filterAwbInput.addEventListener('input', (e) => {
+                const raw = parseInt(e.target.value, 10);
+                awbLimitCount = (!isNaN(raw) && raw > 0) ? raw : null;
+                modalAwbInput.value = awbLimitCount || '';
+                applyFiltersAndRender();
+            });
+
+            modalAwbInput.addEventListener('input', (e) => {
+                const raw = parseInt(e.target.value, 10);
+                awbLimitCount = (!isNaN(raw) && raw > 0) ? raw : null;
+                filterAwbInput.value = awbLimitCount || '';
+                applyFiltersAndRender();
+                refreshModalAfterLimitChange();
+            });
+
+            document.getElementById('btn-clear-awb-limit').addEventListener('click', () => {
+                awbLimitCount = null;
+                filterAwbInput.value = '';
+                modalAwbInput.value = '';
+                applyFiltersAndRender();
+                refreshModalAfterLimitChange();
             });
 
             document.getElementById('filter-attempt-0').addEventListener('change', (e) => {
@@ -454,22 +464,37 @@
         }
 
         function getFilteredValidRecords() {
-            return parsedRecords.filter(r => {
+            let matched = parsedRecords.filter(r => {
                 const clientMatch = selectedClients.has(r.client);
                 const ageingMatch = selectedAgeing.has(r.age);
                 const isAttempt0 = r.attempt === 0;
                 const isAttempt1Plus = r.attempt >= 1;
-                let attemptMatch = (filterAttempt0 && isAttempt0) || (filterAttempt1Plus && isAttempt1Plus);
+                const attemptMatch = (filterAttempt0 && isAttempt0) || (filterAttempt1Plus && isAttempt1Plus);
 
                 const isCOD = r.paymentMode.toUpperCase() === 'COD';
                 const isPrepaid = !isCOD;
-                let paymentMatch = (filterPaymentCOD && isCOD) || (filterPaymentPrepaid && isPrepaid);
+                const paymentMatch = (filterPaymentCOD && isCOD) || (filterPaymentPrepaid && isPrepaid);
 
                 const amount = Number(r.codAmount) || 0;
                 const under150Match = !filterUnder150 || (amount < 150);
 
                 return clientMatch && ageingMatch && attemptMatch && paymentMatch && under150Match && r.awb && r.awb !== '-';
             });
+
+            if (awbLimitCount && awbLimitCount > 0) {
+                matched = matched.slice(0, awbLimitCount);
+            }
+
+            return matched;
+        }
+
+        function refreshModalAfterLimitChange() {
+            const modal = document.getElementById('print-split-modal');
+            if (!modal.classList.contains('hidden')) {
+                const validRecords = getFilteredValidRecords();
+                document.getElementById('modal-total-barcodes').textContent = validRecords.length;
+                generateSplitPrintButtons();
+            }
         }
 
         function openPrintSplitModal() {
@@ -478,6 +503,7 @@
                 showToast("No valid AWBs to print!", "warning");
                 return;
             }
+            document.getElementById('modal-awb-limit').value = awbLimitCount || '';
             document.getElementById('modal-total-barcodes').textContent = validRecords.length;
             document.getElementById('print-split-modal').classList.remove('hidden');
             generateSplitPrintButtons();
@@ -551,131 +577,129 @@
             document.getElementById('input-line-count').innerHTML = `<strong class="text-slate-700">${lines}</strong> lines`;
         }
 
-        // --- Exact data.json Parser Engine (With Order Flattening) ---
         async function parseManifestData() {
-                    const rawText = document.getElementById('raw-manifest-input').value.trim();
-                    if (!rawText) {
-                        showToast("Please paste JSON manifest data first!", "warning");
-                        return;
-                    }
+            const rawText = document.getElementById('raw-manifest-input').value.trim();
+            if (!rawText) {
+                showToast("Please paste JSON manifest data first!", "warning");
+                return;
+            }
 
-                    try {
-                        const jsonDoc = JSON.parse(rawText);
-                        const rawArray = jsonDoc.customer_delivery_data || (Array.isArray(jsonDoc) ? jsonDoc : null);
+            try {
+                const jsonDoc = JSON.parse(rawText);
+                const rawArray = jsonDoc.customer_delivery_data || (Array.isArray(jsonDoc) ? jsonDoc : null);
 
-                        if (!Array.isArray(rawArray)) {
-                            throw new Error("JSON structure must contain 'customer_delivery_data' array.");
-                        }
-
-                        parsedRecords = [];
-
-                        rawArray.forEach(item => {
-                            const ordersList = Array.isArray(item.orders) && item.orders.length > 0 ? item.orders : [item];
-
-                            ordersList.forEach(ord => {
-                                const cust = ord.customer_details || item.customer_details || {};
-                                const clientName = ord.client || item.client || 'Direct Delivery';
-                                const awbCode = ord.awb_number || item.awb_number || '-';
-                                const addressStr = cust.customer_address || ord.address || item.address || '';
-                                const customerNameVal = cust.customer_name || 'N/A';
-                                const customerCityVal = cust.customer_city || '';
-                                const customerStateVal = cust.customer_state || '';
-                                const pincodeVal = cust.pincode || '';
-                                const clientOrderIdVal = ord.client_order_id || item.client_order_id || '';
-                                const attemptVal = typeof ord.attempt_number === 'number' ? ord.attempt_number : (typeof item.attempt_number === 'number' ? item.attempt_number : 0);
-                                const ageVal = typeof ord.ageing === 'number' ? ord.ageing : (typeof item.ageing === 'number' ? item.ageing : 0);
-                                const cptVal = ord.scanned_time || item.scanned_time || 'N/A';
-                                const priorityVal = ord.shipment_escalation_priority || item.shipment_escalation_priority || 'Urgent Delivery Shipment';
-                                const notesVal = ord.new_order_status || item.new_order_status || 'None';
-                                const paymentModeVal = ord.payment_mode || item.payment_mode || ((ord.cod_amount || item.cod_amount || 0) > 0 ? 'COD' : 'Prepaid');
-                                const codAmountVal = ord.cod_amount || item.cod_amount || 0;
-
-                                parsedRecords.push({
-                                    client: clientName,
-                                    awb: awbCode,
-                                    address: addressStr,
-                                    customerName: customerNameVal,
-                                    customerCity: customerCityVal,
-                                    customerState: customerStateVal,
-                                    pincode: pincodeVal,
-                                    clientOrderId: clientOrderIdVal,
-                                    attempt: attemptVal,
-                                    age: ageVal,
-                                    cpt: cptVal,
-                                    priority: priorityVal,
-                                    notesStr: notesVal,
-                                    paymentMode: paymentModeVal,
-                                    codAmount: codAmountVal
-                                });
-                            });
-                        });
-
-                        if (parsedRecords.length === 0) {
-                            showToast("No records found inside customer_delivery_data.", "error");
-                            return;
-                        }
-
-                        setupFilters();
-                        document.getElementById('processed-container').classList.remove('hidden');
-                        document.getElementById('barcode-section').classList.remove('hidden');
-
-                        applyFiltersAndRender();
-                        showToast(`Successfully parsed ${parsedRecords.length} records!`, "success");
-
-                        await syncPhase2ToSheetDB();
-
-                    } catch (e) {
-                        showToast("JSON Syntax Error: " + e.message, "error");
-                        console.error("JSON Parse Error:", e);
-                    }
+                if (!Array.isArray(rawArray)) {
+                    throw new Error("JSON structure must contain 'customer_delivery_data' array.");
                 }
 
-                async function syncPhase2ToSheetDB() {
-                    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyi01AK2Ndvc9tszXdZDwQBHxbDBm1YZSbCDmDgpKpHeDGvmcuQmkPDB-LTLUJB-BtrPA/exec';
-                
-                    const phase2Records = parsedRecords.filter(r => {
-                        const isCod = String(r.paymentMode || '').toUpperCase() === 'COD';
-                        const amount = Number(r.codAmount) || 0;
-                        return isCod && amount > 200;
+                parsedRecords = [];
+
+                rawArray.forEach(item => {
+                    const ordersList = Array.isArray(item.orders) && item.orders.length > 0 ? item.orders : [item];
+
+                    ordersList.forEach(ord => {
+                        const cust = ord.customer_details || item.customer_details || {};
+                        const clientName = ord.client || item.client || 'Direct Delivery';
+                        const awbCode = ord.awb_number || item.awb_number || '-';
+                        const addressStr = cust.customer_address || ord.address || item.address || '';
+                        const customerNameVal = cust.customer_name || 'N/A';
+                        const customerCityVal = cust.customer_city || '';
+                        const customerStateVal = cust.customer_state || '';
+                        const pincodeVal = cust.pincode || '';
+                        const clientOrderIdVal = ord.client_order_id || item.client_order_id || '';
+                        const attemptVal = typeof ord.attempt_number === 'number' ? ord.attempt_number : (typeof item.attempt_number === 'number' ? item.attempt_number : 0);
+                        const ageVal = typeof ord.ageing === 'number' ? ord.ageing : (typeof item.ageing === 'number' ? item.ageing : 0);
+                        const cptVal = ord.scanned_time || item.scanned_time || 'N/A';
+                        const priorityVal = ord.shipment_escalation_priority || item.shipment_escalation_priority || 'Urgent Delivery Shipment';
+                        const notesVal = ord.new_order_status || item.new_order_status || 'None';
+                        const paymentModeVal = ord.payment_mode || item.payment_mode || ((ord.cod_amount || item.cod_amount || 0) > 0 ? 'COD' : 'Prepaid');
+                        const codAmountVal = ord.cod_amount || item.cod_amount || 0;
+
+                        parsedRecords.push({
+                            client: clientName,
+                            awb: awbCode,
+                            address: addressStr,
+                            customerName: customerNameVal,
+                            customerCity: customerCityVal,
+                            customerState: customerStateVal,
+                            pincode: pincodeVal,
+                            clientOrderId: clientOrderIdVal,
+                            attempt: attemptVal,
+                            age: ageVal,
+                            cpt: cptVal,
+                            priority: priorityVal,
+                            notesStr: notesVal,
+                            paymentMode: paymentModeVal,
+                            codAmount: codAmountVal
+                        });
                     });
-                
-                    if (phase2Records.length === 0) return;
-                
-                    const rowsToUpload = phase2Records.map(r => ({
-                        awb_number: r.awb,
-                        customer_name: r.customerName,
-                        customer_address: r.address,
-                        customer_city: r.customerCity,
-                        customer_state: r.customerState,
-                        pincode: r.pincode,
-                        client_order_id: r.clientOrderId,
-                        client: r.client
-                    }));
-                
-                    try {
-                        const response = await fetch(APPS_SCRIPT_URL, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                            body: JSON.stringify({ data: rowsToUpload })
-                        });
-                
-                        if (!response.ok) throw new Error("Failed to save data to Google Sheets");
-                
-                        const result = await response.json();
-                        if (result.status === "error") {
-                            throw new Error(result.message || "Apps Script returned an error");
-                        }
-                
-                        showToast(`Phase 2 Saved: ${result.added} added, ${result.skipped} skipped! Total in DB: ${result.total}`, "success");
-                
-                    } catch (error) {
-                        console.error("Cloud Sync Error:", error);
-                        showToast("Cloud Sync Error: " + error.message, "error");
-                    }
+                });
+
+                if (parsedRecords.length === 0) {
+                    showToast("No records found inside customer_delivery_data.", "error");
+                    return;
                 }
+
+                setupFilters();
+                document.getElementById('processed-container').classList.remove('hidden');
+                document.getElementById('barcode-section').classList.remove('hidden');
+
+                applyFiltersAndRender();
+                showToast(`Successfully parsed ${parsedRecords.length} records!`, "success");
+
+                await syncPhase2ToSheetDB();
+
+            } catch (e) {
+                showToast("JSON Syntax Error: " + e.message, "error");
+                console.error("JSON Parse Error:", e);
+            }
+        }
+
+        async function syncPhase2ToSheetDB() {
+            const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyi01AK2Ndvc9tszXdZDwQBHxbDBm1YZSbCDmDgpKpHeDGvmcuQmkPDB-LTLUJB-BtrPA/exec';
+        
+            const phase2Records = parsedRecords.filter(r => {
+                const isCod = String(r.paymentMode || '').toUpperCase() === 'COD';
+                const amount = Number(r.codAmount) || 0;
+                return isCod && amount > 200;
+            });
+        
+            if (phase2Records.length === 0) return;
+        
+            const rowsToUpload = phase2Records.map(r => ({
+                awb_number: r.awb,
+                customer_name: r.customerName,
+                customer_address: r.address,
+                customer_city: r.customerCity,
+                customer_state: r.customerState,
+                pincode: r.pincode,
+                client_order_id: r.clientOrderId,
+                client: r.client
+            }));
+        
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ data: rowsToUpload })
+                });
+        
+                if (!response.ok) throw new Error("Failed to save data to Google Sheets");
+        
+                const result = await response.json();
+                if (result.status === "error") {
+                    throw new Error(result.message || "Apps Script returned an error");
+                }
+        
+                showToast(`Phase 2 Saved: ${result.added} added, ${result.skipped} skipped! Total in DB: ${result.total}`, "success");
+        
+            } catch (error) {
+                console.error("Cloud Sync Error:", error);
+                showToast("Cloud Sync Error: " + error.message, "error");
+            }
+        }
 
         function setupFilters() {
-            // Client Filters
             const clientsSet = new Set();
             parsedRecords.forEach(r => {
                 if (r.client) clientsSet.add(r.client);
@@ -702,7 +726,6 @@
                 });
             });
 
-            // Ageing Filters (From 0 to max found)
             const ageingSet = new Set();
             parsedRecords.forEach(r => {
                 if (typeof r.age === 'number') ageingSet.add(r.age);
@@ -764,19 +787,16 @@
         }
 
         function applyFiltersAndRender() {
-            const filtered = parsedRecords.filter(r => {
+            const rawFiltered = parsedRecords.filter(r => {
                 const clientMatch = selectedClients.has(r.client);
                 const ageingMatch = selectedAgeing.has(r.age);
                 const isAttempt0 = r.attempt === 0;
                 const isAttempt1Plus = r.attempt >= 1;
-
-                let attemptMatch = false;
-                if (filterAttempt0 && isAttempt0) attemptMatch = true;
-                if (filterAttempt1Plus && isAttempt1Plus) attemptMatch = true;
+                const attemptMatch = (filterAttempt0 && isAttempt0) || (filterAttempt1Plus && isAttempt1Plus);
 
                 const isCOD = r.paymentMode.toUpperCase() === 'COD';
                 const isPrepaid = !isCOD;
-                let paymentMatch = (filterPaymentCOD && isCOD) || (filterPaymentPrepaid && isPrepaid);
+                const paymentMatch = (filterPaymentCOD && isCOD) || (filterPaymentPrepaid && isPrepaid);
 
                 const amount = Number(r.codAmount) || 0;
                 const under150Match = !filterUnder150 || (amount < 150);
@@ -784,13 +804,17 @@
                 return clientMatch && ageingMatch && attemptMatch && paymentMatch && under150Match;
             });
 
-            document.getElementById('metric-matched-count').textContent = filtered.length;
+            const limitedRecords = (awbLimitCount && awbLimitCount > 0)
+                ? rawFiltered.slice(0, awbLimitCount)
+                : rawFiltered;
+
+            document.getElementById('metric-matched-count').textContent = limitedRecords.length;
             document.getElementById('metric-total-count').textContent = parsedRecords.length;
-            document.getElementById('metric-awb-count').textContent = filtered.filter(r => r.awb && r.awb !== '-').length;
+            document.getElementById('metric-awb-count').textContent = limitedRecords.filter(r => r.awb && r.awb !== '-').length;
 
             renderCrossTabSummary();
-            renderTable(filtered);
-            renderBarcodes(filtered);
+            renderTable(limitedRecords);
+            renderBarcodes(limitedRecords);
         }
 
         function renderCrossTabSummary() {
@@ -928,7 +952,6 @@
                         </div>
                     </div>
 
-                    <!-- Barcode Container -->
                     <div class="bg-slate-50 border border-slate-100 rounded p-1 text-center flex flex-col items-center justify-center my-auto">
                         <svg id="${svgId}" class="max-w-full h-auto" style="max-height: 42px;"></svg>
                     </div>
