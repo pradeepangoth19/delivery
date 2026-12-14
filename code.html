@@ -225,6 +225,84 @@
                 </div>
             </section>
 
+            <!-- New Section Below Multi-Criteria Filters & Selection: Status, Ageing & Priority Filters -->
+            <section id="status-priority-filter-section" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                <div class="flex flex-wrap items-center justify-between border-b border-slate-100 pb-4 mb-4 gap-4">
+                    <div>
+                        <h2 class="text-base font-semibold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i>
+                            Status, Ageing & Priority Filters
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Filter by order status, new order status, 1+ day with zero attempts, and urgent delivery priority.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="btn-reset-status-priority" class="px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 transition">
+                            Reset Status & Priority
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Order Status Filter -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold uppercase tracking-wider text-slate-600">Order Status</label>
+                            <div class="space-x-1">
+                                <button type="button" id="btn-select-all-order-status" class="text-[11px] text-indigo-600 hover:underline font-medium">Select All</button>
+                                <span class="text-slate-300">|</span>
+                                <button type="button" id="btn-deselect-all-order-status" class="text-[11px] text-slate-500 hover:underline">Clear</button>
+                            </div>
+                        </div>
+                        <div id="filter-order-status-container" class="max-h-40 overflow-y-auto p-2 bg-slate-50 border border-slate-200 rounded-lg space-y-1 text-xs">
+                            <!-- Dynamic Order Status Checkboxes -->
+                        </div>
+                    </div>
+
+                    <!-- New Order Status Filter -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold uppercase tracking-wider text-slate-600">New Order Status</label>
+                            <div class="space-x-1">
+                                <button type="button" id="btn-select-all-new-status" class="text-[11px] text-indigo-600 hover:underline font-medium">Select All</button>
+                                <span class="text-slate-300">|</span>
+                                <button type="button" id="btn-deselect-all-new-status" class="text-[11px] text-slate-500 hover:underline">Clear</button>
+                            </div>
+                        </div>
+                        <div id="filter-new-status-container" class="max-h-40 overflow-y-auto p-2 bg-slate-50 border border-slate-200 rounded-lg space-y-1 text-xs">
+                            <!-- Dynamic New Order Status Checkboxes -->
+                        </div>
+                    </div>
+
+                    <!-- 1day + zero attempts Filter -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold uppercase tracking-wider text-slate-600">1day + zero attempts</label>
+                            <span class="text-[11px] text-slate-400">ageing >= 1 & attempt = 0</span>
+                        </div>
+                        <div class="flex flex-col gap-2 p-2 bg-slate-50 border border-slate-200 rounded-lg">
+                            <label class="flex items-center space-x-2.5 p-2 bg-white border border-slate-200 rounded-md cursor-pointer hover:bg-indigo-50/50 transition">
+                                <input type="checkbox" id="filter-1day-zero-attempt" class="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+                                <span class="font-medium text-slate-700 text-xs">1day + zero attempts (Age ≥ 1 & Att 0)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Urgent Delivery Filter -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold uppercase tracking-wider text-slate-600">Urgent Delivery</label>
+                            <span class="text-[11px] text-slate-400">Priority & Tags</span>
+                        </div>
+                        <div class="flex flex-col gap-2 p-2 bg-slate-50 border border-slate-200 rounded-lg">
+                            <label class="flex items-center space-x-2.5 p-2 bg-white border border-rose-200 rounded-md cursor-pointer hover:bg-rose-50/50 transition">
+                                <input type="checkbox" id="filter-urgent-delivery" class="rounded text-rose-600 focus:ring-rose-500 w-4 h-4">
+                                <span class="font-medium text-rose-900 text-xs">Urgent Delivery Shipment / Tag</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <!-- Detailed Data Table View -->
             <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                 <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
@@ -355,10 +433,18 @@
                     "client": "FTPL",
                     "payment_mode": "COD",
                     "cod_amount": 183,
+                    "order_status": "Not Attempted",
+                    "new_order_status": "Vehicle Breakdown(not attempted)",
                     "attempt_number": 3,
                     "ageing": 14,
                     "scanned_time": "11-08-2026, 23:39:29",
-                    "shipment_escalation_priority": "Urgent Delivery Shipment"
+                    "shipment_escalation_priority": "Urgent Delivery Shipment",
+                    "priority_tags": [
+                        {
+                            "tag": "Urgent",
+                            "bg_hex": "#FF5252"
+                        }
+                    ]
                 }
             ]
         };
@@ -367,11 +453,15 @@
         let parsedRecords = [];
         let selectedClients = new Set();
         let selectedAgeing = new Set();
+        let selectedOrderStatuses = new Set();
+        let selectedNewOrderStatuses = new Set();
         let filterAttempt0 = true;
         let filterAttempt1Plus = true;
         let filterPaymentCOD = true;
         let filterPaymentPrepaid = true;
         let filterUnder150 = false;
+        let filterOneDayZeroAttempt = false;
+        let filterUrgentDelivery = false;
         let awbLimitCount = null;
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -403,11 +493,28 @@
             document.getElementById('btn-deselect-all-clients').addEventListener('click', deselectAllClients);
             document.getElementById('btn-select-all-ageing').addEventListener('click', selectAllAgeing);
             document.getElementById('btn-deselect-all-ageing').addEventListener('click', deselectAllAgeing);
+            document.getElementById('btn-select-all-order-status').addEventListener('click', selectAllOrderStatuses);
+            document.getElementById('btn-deselect-all-order-status').addEventListener('click', deselectAllOrderStatuses);
+            document.getElementById('btn-select-all-new-status').addEventListener('click', selectAllNewOrderStatuses);
+            document.getElementById('btn-deselect-all-new-status').addEventListener('click', deselectAllNewOrderStatuses);
+            document.getElementById('btn-reset-status-priority').addEventListener('click', resetStatusAndPriorityFilters);
             document.getElementById('btn-copy-awbs').addEventListener('click', copyFilteredAWBs);
 
             // Under ₹150 checkbox
             document.getElementById('filter-under-150').addEventListener('change', (e) => {
                 filterUnder150 = e.target.checked;
+                applyFiltersAndRender();
+            });
+
+            // 1day + zero attempts checkbox
+            document.getElementById('filter-1day-zero-attempt').addEventListener('change', (e) => {
+                filterOneDayZeroAttempt = e.target.checked;
+                applyFiltersAndRender();
+            });
+
+            // Urgent Delivery checkbox
+            document.getElementById('filter-urgent-delivery').addEventListener('change', (e) => {
+                filterUrgentDelivery = e.target.checked;
                 applyFiltersAndRender();
             });
 
@@ -463,9 +570,23 @@
             document.getElementById('input-split-parts').addEventListener('input', generateSplitPrintButtons);
         }
 
+        function isUrgentRecord(r) {
+            const escalation = String(r.priority || '').toLowerCase();
+            const hasEscalationUrgent = escalation.includes('urgent');
+            const hasPriorityTagUrgent = Array.isArray(r.priorityTags) && r.priorityTags.some(pt => {
+                if (!pt) return false;
+                if (typeof pt === 'string') return pt.toLowerCase().includes('urgent');
+                return String(pt.tag || '').toLowerCase().includes('urgent');
+            });
+            return hasEscalationUrgent || hasPriorityTagUrgent;
+        }
+
         function matchesRecordFilters(r) {
             const clientMatch = selectedClients.has(r.client);
             const ageingMatch = selectedAgeing.has(r.age);
+            const orderStatusMatch = selectedOrderStatuses.has(r.orderStatus);
+            const newOrderStatusMatch = selectedNewOrderStatuses.has(r.newOrderStatus);
+
             const isAttempt0 = r.attempt === 0;
             const isAttempt1Plus = r.attempt >= 1;
             const attemptMatch = (filterAttempt0 && isAttempt0) || (filterAttempt1Plus && isAttempt1Plus);
@@ -485,7 +606,10 @@
                 }
             }
 
-            return clientMatch && ageingMatch && attemptMatch && paymentAndAmountMatch;
+            const oneDayZeroAttemptMatch = !filterOneDayZeroAttempt || (Number(r.age) >= 1 && Number(r.attempt) === 0);
+            const urgentDeliveryMatch = !filterUrgentDelivery || isUrgentRecord(r);
+
+            return clientMatch && ageingMatch && orderStatusMatch && newOrderStatusMatch && attemptMatch && paymentAndAmountMatch && oneDayZeroAttemptMatch && urgentDeliveryMatch;
         }
 
         function getFilteredValidRecords() {
@@ -617,10 +741,13 @@
                         const customerStateVal = cust.customer_state || '';
                         const pincodeVal = cust.pincode || '';
                         const clientOrderIdVal = ord.client_order_id || item.client_order_id || '';
+                        const orderStatusVal = ord.order_status || item.order_status || 'Unknown';
+                        const newOrderStatusVal = ord.new_order_status || item.new_order_status || 'None';
                         const attemptVal = typeof ord.attempt_number === 'number' ? ord.attempt_number : (typeof item.attempt_number === 'number' ? item.attempt_number : 0);
                         const ageVal = typeof ord.ageing === 'number' ? ord.ageing : (typeof item.ageing === 'number' ? item.ageing : 0);
                         const cptVal = ord.scanned_time || item.scanned_time || 'N/A';
-                        const priorityVal = ord.shipment_escalation_priority || item.shipment_escalation_priority || 'Urgent Delivery Shipment';
+                        const priorityVal = ord.shipment_escalation_priority || item.shipment_escalation_priority || 'Regular';
+                        const priorityTagsVal = Array.isArray(ord.priority_tags) ? ord.priority_tags : (Array.isArray(item.priority_tags) ? item.priority_tags : []);
                         const notesVal = ord.new_order_status || item.new_order_status || 'None';
                         const paymentModeVal = ord.payment_mode || item.payment_mode || ((ord.cod_amount || item.cod_amount || 0) > 0 ? 'COD' : 'Prepaid');
                         const codAmountVal = ord.cod_amount || item.cod_amount || 0;
@@ -634,10 +761,13 @@
                             customerState: customerStateVal,
                             pincode: pincodeVal,
                             clientOrderId: clientOrderIdVal,
+                            orderStatus: orderStatusVal,
+                            newOrderStatus: newOrderStatusVal,
                             attempt: attemptVal,
                             age: ageVal,
                             cpt: cptVal,
                             priority: priorityVal,
+                            priorityTags: priorityTagsVal,
                             notesStr: notesVal,
                             paymentMode: paymentModeVal,
                             codAmount: codAmountVal
@@ -762,6 +892,56 @@
                     applyFiltersAndRender();
                 });
             });
+
+            const orderStatusSet = new Set();
+            parsedRecords.forEach(r => {
+                if (r.orderStatus) orderStatusSet.add(r.orderStatus);
+            });
+            selectedOrderStatuses = new Set(orderStatusSet);
+
+            const orderStatusContainer = document.getElementById('filter-order-status-container');
+            orderStatusContainer.innerHTML = '';
+            Array.from(orderStatusSet).sort().forEach((status, idx) => {
+                const id = `order-status-cb-${idx}`;
+                const label = document.createElement('label');
+                label.className = "flex items-center space-x-2 py-0.5 cursor-pointer hover:text-indigo-600";
+                label.innerHTML = `
+                    <input type="checkbox" id="${id}" value="${status}" checked class="order-status-cb rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5">
+                    <span class="truncate" title="${status}">${status}</span>
+                `;
+                orderStatusContainer.appendChild(label);
+
+                label.querySelector('input').addEventListener('change', (e) => {
+                    if (e.target.checked) selectedOrderStatuses.add(status);
+                    else selectedOrderStatuses.delete(status);
+                    applyFiltersAndRender();
+                });
+            });
+
+            const newOrderStatusSet = new Set();
+            parsedRecords.forEach(r => {
+                if (r.newOrderStatus) newOrderStatusSet.add(r.newOrderStatus);
+            });
+            selectedNewOrderStatuses = new Set(newOrderStatusSet);
+
+            const newStatusContainer = document.getElementById('filter-new-status-container');
+            newStatusContainer.innerHTML = '';
+            Array.from(newOrderStatusSet).sort().forEach((status, idx) => {
+                const id = `new-status-cb-${idx}`;
+                const label = document.createElement('label');
+                label.className = "flex items-center space-x-2 py-0.5 cursor-pointer hover:text-indigo-600";
+                label.innerHTML = `
+                    <input type="checkbox" id="${id}" value="${status}" checked class="new-status-cb rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5">
+                    <span class="truncate" title="${status}">${status}</span>
+                `;
+                newStatusContainer.appendChild(label);
+
+                label.querySelector('input').addEventListener('change', (e) => {
+                    if (e.target.checked) selectedNewOrderStatuses.add(status);
+                    else selectedNewOrderStatuses.delete(status);
+                    applyFiltersAndRender();
+                });
+            });
         }
 
         function selectAllClients() {
@@ -793,6 +973,60 @@
                 cb.checked = false;
             });
             selectedAgeing.clear();
+            applyFiltersAndRender();
+        }
+
+        function selectAllOrderStatuses() {
+            document.querySelectorAll('.order-status-cb').forEach(cb => {
+                cb.checked = true;
+                selectedOrderStatuses.add(cb.value);
+            });
+            applyFiltersAndRender();
+        }
+
+        function deselectAllOrderStatuses() {
+            document.querySelectorAll('.order-status-cb').forEach(cb => {
+                cb.checked = false;
+            });
+            selectedOrderStatuses.clear();
+            applyFiltersAndRender();
+        }
+
+        function selectAllNewOrderStatuses() {
+            document.querySelectorAll('.new-status-cb').forEach(cb => {
+                cb.checked = true;
+                selectedNewOrderStatuses.add(cb.value);
+            });
+            applyFiltersAndRender();
+        }
+
+        function deselectAllNewOrderStatuses() {
+            document.querySelectorAll('.new-status-cb').forEach(cb => {
+                cb.checked = false;
+            });
+            selectedNewOrderStatuses.clear();
+            applyFiltersAndRender();
+        }
+
+        function resetStatusAndPriorityFilters() {
+            selectedOrderStatuses.clear();
+            document.querySelectorAll('.order-status-cb').forEach(cb => {
+                cb.checked = true;
+                selectedOrderStatuses.add(cb.value);
+            });
+
+            selectedNewOrderStatuses.clear();
+            document.querySelectorAll('.new-status-cb').forEach(cb => {
+                cb.checked = true;
+                selectedNewOrderStatuses.add(cb.value);
+            });
+
+            filterOneDayZeroAttempt = false;
+            document.getElementById('filter-1day-zero-attempt').checked = false;
+
+            filterUrgentDelivery = false;
+            document.getElementById('filter-urgent-delivery').checked = false;
+
             applyFiltersAndRender();
         }
 
