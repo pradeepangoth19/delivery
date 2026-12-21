@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shadowfax Label Manager</title>
+<title>Multi-Marketplace Label Manager (Meesho · Snapdeal · Shiprocket · Plain)</title>
 <style>
 :root{
   --navy:#172554;
@@ -329,6 +329,22 @@ tbody tr:hover{background:#fafbff}
 }
 .preview-meta{font-size:11px;color:#64748b}
 
+.cat-group-block + .cat-group-block{margin-top:18px}
+.cat-group-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:8px 12px;
+  margin-bottom:10px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:9px;
+  font-size:12px;
+  font-weight:700;
+  color:var(--ink);
+}
+
 /* Label print geometry: A4 Portrait (210mm x 297mm), 2 columns x 4 rows (8 labels),
    outer margins 8.5mm top/bottom & 5mm left/right, 4mm gutters, 98mm x 67mm stickers */
 #print-root{
@@ -338,7 +354,7 @@ tbody tr:hover{background:#fafbff}
   min-height:100px;
   overflow:auto;
 }
-.a4-page{
+.a4-page, .a4-page-2x4{
   width:210mm;
   height:297mm;
   padding:8.5mm 5mm;
@@ -354,7 +370,7 @@ tbody tr:hover{background:#fafbff}
   overflow:hidden;
   box-shadow:0 4px 16px #0f172a18;
 }
-.grid-cell{
+.grid-cell, .grid-cell-2x4{
   width:98mm;
   height:67mm;
   border:0.4mm solid #111;
@@ -602,7 +618,7 @@ tbody tr:hover{background:#fafbff}
   flex-direction:column;
   justify-content:space-between;
   min-height:0;
-  overflow: hidden;
+  overflow:hidden;
 }
 .lbl-prod-section{
   padding:0.45mm 1.3mm 0.35mm;
@@ -696,6 +712,7 @@ tbody tr:hover{background:#fafbff}
 .transit-worn-heavy{
   color:#111827;
   letter-spacing:-0.035em;
+  transform:translateX(0.35mm);
   user-select:none;
 }
 .overprint-noise-layer{
@@ -704,21 +721,534 @@ tbody tr:hover{background:#fafbff}
   pointer-events:none;
   z-index:2;
 }
-.transit-worn-heavy{
-  color:#111827;
-  letter-spacing:-0.035em;
-  transform:translateX(0.35mm);
-  user-select:none;
+
+/* 2x3 Grid (6 labels per A4 page, 97mm x 91.66mm) */
+.a4-page-2x3{
+  width:210mm;
+  height:297mm;
+  padding:6mm;
+  margin:0 auto 18px;
+  display:grid;
+  grid-template-columns:repeat(2,97mm);
+  grid-template-rows:repeat(3,91.66mm);
+  column-gap:4mm;
+  row-gap:4mm;
+  page-break-after:always;
+  break-after:page;
+  background:#fff;
+  overflow:hidden;
+  box-shadow:0 4px 16px #0f172a18;
+}
+.grid-cell-2x3{
+  width:97mm;
+  height:91.66mm;
+  border:0.45mm solid #111;
+  overflow:hidden;
+  break-inside:avoid;
+  background:#fff;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+}
+
+/* Plain AWB barcode label (2x4 cell) */
+.plain-sheet{
+  width:100%;
+  height:100%;
+  background:#fff;
+  color:#111;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:2.5mm 3mm;
+  position:relative;
+  overflow:hidden;
+}
+.plain-barcode-svg{
+  width:92%;
+  height:34mm;
+  display:block;
+}
+.plain-awb-label{
+  margin-top:2.2mm;
+  font-family:Consolas,'Courier New',monospace;
+  font-size:11pt;
+  font-weight:800;
+  letter-spacing:0.12em;
+  text-align:center;
+  color:#111;
+  line-height:1.15;
+}
+
+/* Snapdeal 2x3 card */
+.sd-card{
+  width:100%;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  background:#fff;
+  color:#111;
+  font-family:Arial,Helvetica,sans-serif;
+  position:relative;
+  overflow:hidden;
+}
+.sd-head{
+  display:grid;
+  grid-template-columns:46% 34% 20%;
+  border-bottom:0.45mm solid #111;
+  height:9.5mm;
+  flex:0 0 auto;
+}
+.sd-brand-box{
+  border-right:0.45mm solid #111;
+  padding:0.6mm 1.2mm;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  overflow:hidden;
+}
+.sd-brand-row{
+  display:inline-flex;
+  align-items:center;
+  gap:0.7mm;
+  line-height:1;
+}
+.sd-brand-mark{
+  width:3.2mm;
+  height:3.2mm;
+  flex:0 0 auto;
+}
+.sd-brand-name{
+  font-size:9.2pt;
+  font-weight:800;
+  letter-spacing:-0.02em;
+  line-height:1;
+}
+.sd-brand-tag{
+  font-size:3.5pt;
+  font-weight:600;
+  margin-top:0.35mm;
+  line-height:1.05;
+  white-space:nowrap;
+}
+.sd-pay-box{
+  background:#111;
+  color:#fff;
+  border-right:0.45mm solid #111;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:9.2pt;
+  font-weight:800;
+  letter-spacing:0.04em;
+}
+.sd-items-box{
+  padding:0.5mm;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+.sd-items-lbl{
+  font-size:3.8pt;
+  font-weight:800;
+  line-height:1.05;
+}
+.sd-items-val{
+  font-size:7.6pt;
+  font-weight:800;
+  line-height:1.1;
+  margin-top:0.25mm;
+}
+.sd-awb-row{
+  display:grid;
+  grid-template-columns:68% 32%;
+  border-bottom:0.45mm solid #111;
+  height:20.5mm;
+  flex:0 0 auto;
+}
+.sd-awb-main{
+  border-right:0.45mm solid #111;
+  padding:0.9mm 1.5mm;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  min-width:0;
+}
+.sd-carrier{
+  font-size:5pt;
+  font-weight:800;
+  letter-spacing:0.03em;
+  line-height:1.05;
+}
+.sd-awb-bc-wrap{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.sd-awb-svg{
+  width:95%;
+  height:10.5mm;
+  display:block;
+}
+.sd-awb-text{
+  font-size:6.4pt;
+  font-weight:700;
+  letter-spacing:0.1em;
+  line-height:1.1;
+  margin-top:0.4mm;
+  text-align:center;
+}
+.sd-route-col{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  min-width:0;
+}
+.sd-route-top{
+  padding:1.1mm 1.3mm;
+  border-bottom:0.45mm solid #111;
+  font-size:4.8pt;
+  font-weight:700;
+  line-height:1.2;
+  flex:1 1 auto;
+}
+.sd-pkd-bot{
+  padding:1mm 1.3mm;
+  font-size:4.1pt;
+  font-weight:600;
+  line-height:1.2;
+  flex:0 0 auto;
+}
+.sd-addr-row{
+  padding:1.2mm 1.8mm;
+  border-bottom:0.45mm solid #111;
+  height:24.5mm;
+  flex:0 0 auto;
+  overflow:hidden;
+}
+.sd-addr-title{
+  font-size:5.8pt;
+  font-weight:800;
+  margin-bottom:0.6mm;
+  line-height:1.1;
+}
+.sd-addr-body{
+  font-size:5.1pt;
+  line-height:1.24;
+}
+.sd-addr-meta{
+  font-size:5.1pt;
+  line-height:1.24;
+  margin-top:0.45mm;
+}
+.sd-addr-meta strong{
+  font-weight:800;
+}
+.sd-sub-row{
+  display:grid;
+  grid-template-columns:74% 26%;
+  border-bottom:0.45mm solid #111;
+  height:9.8mm;
+  flex:0 0 auto;
+}
+.sd-sub-left{
+  border-right:0.45mm solid #111;
+  padding:0.8mm 1.4mm;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  align-items:center;
+  text-align:center;
+  min-width:0;
+}
+.sd-sub-right{
+  padding:0.8mm 1.1mm;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  align-items:center;
+  text-align:center;
+  min-width:0;
+}
+.sd-sec-lbl{
+  font-size:4.5pt;
+  font-weight:800;
+  line-height:1.1;
+}
+.sd-sub-val{
+  font-size:4.7pt;
+  line-height:1.15;
+  word-break:break-word;
+}
+.sd-qty-val{
+  font-size:5.6pt;
+  font-weight:700;
+  line-height:1.15;
+}
+.sd-bot-row{
+  display:grid;
+  grid-template-columns:40% 60%;
+  flex:1 1 auto;
+  min-height:0;
+  overflow:hidden;
+}
+.sd-seller-col{
+  border-right:0.45mm solid #111;
+  padding:0.9mm 1.3mm;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  font-size:3.9pt;
+  line-height:1.16;
+  overflow:hidden;
+}
+.sd-seller-title{
+  font-size:4.4pt;
+  font-weight:800;
+  margin-bottom:0.3mm;
+  line-height:1.1;
+}
+.sd-gstin{
+  font-size:4.1pt;
+  font-weight:800;
+  margin-top:0.4mm;
+  line-height:1.1;
+}
+.sd-ref-col{
+  padding:0.8mm 1.4mm;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  min-width:0;
+  overflow:hidden;
+}
+.sd-ref-title{
+  font-size:4.7pt;
+  font-weight:700;
+  line-height:1.1;
+  text-align:center;
+}
+.sd-ref-svg{
+  width:92%;
+  height:9.2mm;
+  display:block;
+}
+.sd-ref-num{
+  font-size:5.8pt;
+  font-weight:700;
+  letter-spacing:0.1em;
+  line-height:1.1;
+  text-align:center;
+}
+.sd-notice{
+  font-size:3.55pt;
+  line-height:1.14;
+  text-align:center;
+  color:#111;
+}
+
+/* Shiprocket / Shopify 2x3 card */
+.sp-card{
+  width:100%;
+  height:100%;
+  padding:1.4mm 1.8mm;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  background:#fff;
+  color:#111;
+  font-family:Arial,Helvetica,sans-serif;
+  position:relative;
+  overflow:hidden;
+}
+.sp-top{
+  display:grid;
+  grid-template-columns:56% 44%;
+  gap:1.2mm;
+  padding-bottom:1.1mm;
+  border-bottom:0.4mm solid #222;
+  flex:0 0 auto;
+}
+.sp-sec-title{
+  font-size:4.6pt;
+  font-weight:800;
+  letter-spacing:0.01em;
+  line-height:1.1;
+  margin-bottom:0.5mm;
+}
+.sp-deliv-lines{
+  font-size:4.35pt;
+  line-height:1.2;
+  color:#111;
+}
+.sp-deliv-name{
+  font-weight:700;
+}
+.sp-pay-box{
+  text-align:right;
+  font-size:4.25pt;
+  line-height:1.22;
+}
+.sp-pay-lbl{
+  font-size:4pt;
+  color:#333;
+}
+.sp-pay-type{
+  font-size:5.6pt;
+  font-weight:800;
+  line-height:1.15;
+  margin:0.2mm 0;
+}
+.sp-code-line{
+  font-size:4.4pt;
+  font-weight:700;
+  line-height:1.2;
+}
+.sp-awb-band{
+  display:grid;
+  grid-template-columns:42% 58%;
+  align-items:center;
+  gap:1.2mm;
+  padding:1mm 0;
+  border-bottom:0.4mm solid #222;
+  flex:0 0 auto;
+}
+.sp-awb-num{
+  font-size:5.4pt;
+  font-weight:800;
+  line-height:1.15;
+  word-break:break-all;
+}
+.sp-msp{
+  font-size:5pt;
+  font-weight:700;
+  line-height:1.15;
+  margin-top:0.25mm;
+}
+.sp-awb-bc-box{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  min-width:0;
+}
+.sp-awb-svg{
+  width:98%;
+  height:7.5mm;
+  display:block;
+}
+.sp-item-band{
+  display:grid;
+  grid-template-columns:84% 16%;
+  align-items:start;
+  gap:1mm;
+  padding:0.9mm 0;
+  border-bottom:0.4mm solid #222;
+  flex:0 0 auto;
+}
+.sp-item-val{
+  font-size:4.35pt;
+  font-weight:600;
+  line-height:1.18;
+}
+.sp-qty-col{
+  text-align:right;
+}
+.sp-qty-val{
+  font-size:4.8pt;
+  font-weight:700;
+  line-height:1.15;
+  margin-top:0.4mm;
+}
+.sp-inv-band{
+  display:grid;
+  grid-template-columns:36% 64%;
+  align-items:center;
+  gap:1mm;
+  padding:0.9mm 0;
+  border-bottom:0.4mm solid #222;
+  flex:0 0 auto;
+}
+.sp-inv-left{
+  font-size:4.1pt;
+  line-height:1.22;
+}
+.sp-inv-right{
+  display:grid;
+  grid-template-columns:34% 66%;
+  align-items:center;
+  gap:0.8mm;
+  min-width:0;
+}
+.sp-shop-id{
+  font-size:4.3pt;
+  font-weight:800;
+  line-height:1.1;
+}
+.sp-shop-logo{
+  font-size:5.4pt;
+  font-weight:800;
+  letter-spacing:-0.02em;
+  line-height:1.1;
+}
+.sp-ref-svg{
+  width:98%;
+  height:6.8mm;
+  display:block;
+}
+.sp-addr-split{
+  display:grid;
+  grid-template-columns:50% 50%;
+  gap:1.6mm;
+  padding:0.9mm 0;
+  flex:1 1 auto;
+  min-height:0;
+  overflow:hidden;
+}
+.sp-addr-col{
+  font-size:3.55pt;
+  line-height:1.16;
+  overflow:hidden;
+}
+.sp-foot{
+  display:grid;
+  grid-template-columns:36% 46% 18%;
+  align-items:end;
+  gap:0.8mm;
+  padding-top:0.7mm;
+  border-top:0.35mm solid #cbd5e1;
+  font-size:3.45pt;
+  line-height:1.15;
+  flex:0 0 auto;
+}
+.sp-tamper{
+  text-align:center;
+  font-size:4.1pt;
+  font-weight:800;
+  line-height:1.15;
+}
+.sp-dims{
+  text-align:right;
+  font-size:3.7pt;
+  font-weight:700;
+  line-height:1.15;
 }
 
 @page{size:A4 portrait;margin:0}
 @media print{
   html,body{width:210mm;margin:0;padding:0;background:#fff}
-  .topbar,.toast{display:none!important}
+  .topbar,.toast,.cat-group-header{display:none!important}
   main{display:block!important;max-width:none;margin:0;padding:0}
   main>:not(#print-root){display:none!important}
   #print-root{display:block!important;padding:0;margin:0;background:#fff;border:0;border-radius:0;min-height:0;overflow:visible}
-  .a4-page{
+  .cat-group-block + .cat-group-block{margin-top:0}
+  .a4-page,.a4-page-2x4{
     margin:0;
     width:210mm;
     height:297mm;
@@ -727,8 +1257,18 @@ tbody tr:hover{background:#fafbff}
     page-break-after:always;
     break-after:page;
   }
-  .a4-page:last-child{page-break-after:auto;break-after:auto}
-  .grid-cell{border:0.4mm solid #111}
+  .a4-page-2x3{
+    margin:0;
+    width:210mm;
+    height:297mm;
+    padding:6mm;
+    box-shadow:none;
+    page-break-after:always;
+    break-after:page;
+  }
+  .a4-page:last-child,.a4-page-2x4:last-child,.a4-page-2x3:last-child{page-break-after:auto;break-after:auto}
+  .grid-cell,.grid-cell-2x4{border:0.4mm solid #111}
+  .grid-cell-2x3{border:0.45mm solid #111}
 }
 @media(max-width:850px){
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -751,10 +1291,10 @@ tbody tr:hover{background:#fafbff}
 <header class="topbar">
   <div class="top-inner">
     <div class="brand">
-      <div class="brand-mark">▦</div>
+      <div class="brand-mark">📦</div>
       <div>
-        <h1>Shadowfax Label Manager</h1>
-        <p>Shipment dashboard · Data Matrix & CODE128 label engine</p>
+        <h1>Multi-Marketplace Label Manager</h1>
+        <p>Meesho · Snapdeal · Shiprocket / Shopify · Plain Barcode</p>
       </div>
     </div>
     <div class="api-pill" id="api-status"><span class="api-dot"></span> Standby · Match AWBs to load</div>
@@ -842,11 +1382,11 @@ SF4333334541FPL"></textarea>
   <div class="preview-head" id="preview-head">
     <div>
       <h2>Print preview</h2>
-      <p>A4 Portrait (210 × 297 mm) · 2 columns × 4 rows · 98 × 67 mm stickers with 4 mm gutters & border lines.</p>
+      <p>A4 Portrait (210 × 297 mm) · Meesho (FPL/MEL/MEO) & Plain: 2×4 grid · Snapdeal (SDM) & Shiprocket/Shopify (K/KAK): 2×3 grid · One click saves separate PDFs per type.</p>
     </div>
     <div class="preview-actions">
       <span class="preview-meta" id="preview-count">No labels generated</span>
-      <button class="btn btn-green" id="btn-print" disabled>⎙ Print / Save PDF</button>
+      <button class="btn btn-green" id="btn-print" disabled>⇩ Save PDFs (By Type)</button>
     </div>
   </div>
 
@@ -866,6 +1406,9 @@ SF4333334541FPL"></textarea>
 <script src="https://cdn.jsdelivr.net/npm/bwip-js@4/dist/bwip-js-min.js" onerror="this.onerror=null;this.src='https://unpkg.com/bwip-js@4/dist/bwip-js-min.js'"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.5/JsBarcode.all.min.js'"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'"></script>
+
 <script>
 'use strict';
 
@@ -930,7 +1473,7 @@ const RETURN_ADDRESSES = [
       'Dumbhal Gawon Road Near SMC Zone Office,',
       'Surat, Gujarat, Pincode 395010'
     ],
-    display: 'Kadir bhai, Shop No 221, 2nd Floor Shri Punjan Plaza, Dumbhal Gawon Road Near SMC Zone Office, Surat, Gujarat, Pincode 395010'
+    display: 'Kadir bhai, Shop No 221, 2nd Floor Shri Punjan Plaza, Dumbhal Gawon Road Near SMC Zone Office, Surat, Gujarat 395010'
   },
   {
     id: 'return-5',
@@ -1039,7 +1582,6 @@ function makeOrderNumber(awb){
   const randTail = String(Math.floor(10000000 + Math.random() * 90000000));
   return `354${digits}${randTail}_1`;
 }
-
 function overprintText(text, seedStr = ''){
   const s = String(text ?? '');
   if(!s) return '';
@@ -1083,7 +1625,7 @@ function renderOverprintNoiseSvg(seedStr = ''){
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
   const parts = [];
-  for(let i = 0; i < 300; i++){
+  for(let i = 0; i < 90; i++){
     const x = (rand() * 100).toFixed(2);
     const y = (rand() * 100).toFixed(2);
     const w = (0.3 + rand() * 1.4).toFixed(2);
@@ -1091,23 +1633,11 @@ function renderOverprintNoiseSvg(seedStr = ''){
     const op = (0.08 + rand() * 0.18).toFixed(2);
     parts.push(`<rect x="${x}%" y="${y}%" width="${w}%" height="${hgt}%" fill="#111" opacity="${op}"/>`);
   }
-  // Printer roller smudge / skipped horizontal line
-  const smudgeCount = 2;
-  for(let s = 0; s < smudgeCount; s++){
-    const sy = (10 + rand() * 80).toFixed(2);
-    const sx = (rand() * 35).toFixed(2);
-    const sw = (30 + rand() * 55).toFixed(2);
-    const sh = (0.6 + rand() * 1.8).toFixed(2);
-    const sOp = (0.07 + rand() * 0.14).toFixed(2);
-    parts.push(`<rect x="${sx}%" y="${sy}%" width="${sw}%" height="${sh}%" fill="#111" opacity="${sOp}"/>`);
-  }
   return `<svg class="overprint-noise-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${parts.join('')}</svg>`;
 }
-
 function escapeHtml(value){
   return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'"'}[c]));
 }
-
 function toast(message){
   const el = document.getElementById('toast');
   el.textContent = message;
@@ -1115,15 +1645,12 @@ function toast(message){
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => el.classList.remove('show'), 2800);
 }
-
 function setApiStatus(ok, label){
   document.getElementById('api-status').innerHTML = `<span class="api-dot" style="background:${ok ? '#34d399' : '#fbbf24'}"></span>${escapeHtml(label)}`;
 }
-
 function normalizeAwb(value){
   return String(value ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
-
 function buildFallbackRecord(awb){
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
   const area = pick(FALLBACK_AREAS);
@@ -1139,7 +1666,6 @@ function buildFallbackRecord(awb){
     _isFallback: true
   };
 }
-
 function currentFilteredRecords(){
   const q = document.getElementById('search-input').value.toUpperCase().trim();
   const terms = q.split(/[\s,;|]+/).filter(Boolean);
@@ -1149,96 +1675,21 @@ function currentFilteredRecords(){
     return (!terms.length || terms.some(term => awb.includes(term))) && (selectedClients.size === 0 || selectedClients.has(client));
   });
 }
-
-function parseCsvRows(text){
-  const rows = [];
-  let row = [];
-  let field = '';
-  let inQuotes = false;
-  const input = String(text || '').replace(/^\uFEFF/, '');
-  for(let i = 0; i < input.length; i++){
-    const ch = input[i];
-    if(inQuotes){
-      if(ch === '"'){
-        if(input[i + 1] === '"'){
-          field += '"';
-          i++;
-        }else{
-          inQuotes = false;
-        }
-      }else{
-        field += ch;
-      }
-    }else{
-      if(ch === '"'){
-        inQuotes = true;
-      }else if(ch === ','){
-        row.push(field);
-        field = '';
-      }else if(ch === '\n'){
-        row.push(field);
-        rows.push(row);
-        row = [];
-        field = '';
-      }else if(ch !== '\r'){
-        field += ch;
-      }
-    }
-  }
-  if(field.length > 0 || row.length > 0){
-    row.push(field);
-    rows.push(row);
-  }
-  return rows;
-}
-
-function extractAwbColumnFromCsvText(text){
-  const rows = parseCsvRows(text).filter(r => r.some(cell => String(cell ?? '').trim() !== ''));
-  if(!rows.length) return null;
-  const headers = rows[0].map(h => String(h ?? '').trim().toLowerCase().replace(/[\s_-]+/g, ''));
-  const awbColIdx = headers.findIndex(h => h === 'awbnumber' || h === 'awb');
-  if(awbColIdx === -1) return null;
-  const tokens = [];
-  for(let i = 1; i < rows.length; i++){
-    const rawVal = rows[i][awbColIdx] ?? '';
-    const cleaned = normalizeAwb(String(rawVal).trim());
-    if(cleaned && cleaned.startsWith('SF')) tokens.push(cleaned);
-  }
-  return [...new Set(tokens)];
-}
-
 function extractAwbTokens(text){
   const normalized = String(text || '').toUpperCase();
   const matches = normalized.match(/[A-Z0-9][A-Z0-9_-]{7,}/g) || [];
   return [...new Set(matches.map(normalizeAwb).filter(token => token.length >= 9))];
 }
-
-async function readAwbFileTokens(file){
+async function readAwbFile(file){
   const ext = (file.name.split('.').pop() || '').toLowerCase();
   if(ext === 'xlsx' || ext === 'xls'){
     if(typeof XLSX === 'undefined') throw new Error('Excel reader library did not load. Check internet connection.');
     const data = await file.arrayBuffer();
     const workbook = XLSX.read(data, { type: 'array' });
-    const allTokens = [];
-    for(const name of workbook.SheetNames){
-      const csvText = XLSX.utils.sheet_to_csv(workbook.Sheets[name]);
-      const colTokens = extractAwbColumnFromCsvText(csvText);
-      if(colTokens !== null){
-        allTokens.push(...colTokens);
-      }else{
-        allTokens.push(...extractAwbTokens(csvText));
-      }
-    }
-    return [...new Set(allTokens)];
+    return workbook.SheetNames.map(name => XLSX.utils.sheet_to_csv(workbook.Sheets[name])).join('\n');
   }
-  const content = await file.text();
-  if(ext === 'csv'){
-    const colTokens = extractAwbColumnFromCsvText(content);
-    if(colTokens !== null) return colTokens;
-  }
-  return extractAwbTokens(content);
+  return await file.text();
 }
-
 async function ensureApiData(forceRefresh = false){
   if(apiLoaded && !forceRefresh && Array.isArray(apiCache) && apiCache.length > 0) return true;
   const err = document.getElementById('error-box');
@@ -1267,22 +1718,15 @@ async function ensureApiData(forceRefresh = false){
     clearTimeout(timer);
   }
 }
-
 async function matchAwbList(){
   const status = document.getElementById('awb-match-status');
-  const collected = [];
-  const textareaText = document.getElementById('awb-batch-input').value;
-  if(textareaText.trim()){
-    collected.push(...extractAwbTokens(textareaText));
-  }
+  const chunks = [document.getElementById('awb-batch-input').value];
   const matchBtn = document.getElementById('btn-match-awbs');
   matchBtn.disabled = true;
   try{
     const files = [...document.getElementById('awb-file-input').files];
-    for(const file of files){
-      collected.push(...await readAwbFileTokens(file));
-    }
-    const tokens = [...new Set(collected)];
+    for(const file of files) chunks.push(await readAwbFile(file));
+    const tokens = extractAwbTokens(chunks.join('\n'));
     if(!tokens.length){
       status.textContent = 'No AWB-like values found. Paste AWBs or choose a supported file.';
       toast('No AWBs detected');
@@ -1322,7 +1766,6 @@ async function matchAwbList(){
     matchBtn.disabled = false;
   }
 }
-
 async function refreshApiCache(){
   const btn = document.getElementById('btn-refresh');
   btn.disabled = true;
@@ -1345,7 +1788,6 @@ async function refreshApiCache(){
   }
   btn.disabled = false;
 }
-
 function populateClientFilter(){
   if(!allRecords.length){
     selectedClients = new Set();
@@ -1363,13 +1805,11 @@ function populateClientFilter(){
   }));
   updateClientPickerLabel();
 }
-
 function updateClientPickerLabel(){
   const btn = document.getElementById('client-picker-btn');
   const label = selectedClients.size === 0 ? 'All clients' : selectedClients.size === 1 ? [...selectedClients][0] : `${selectedClients.size} clients selected`;
   btn.innerHTML = `${escapeHtml(label)} <span>▾</span>`;
 }
-
 function setClientSelection(selectAll){
   const boxes = [...document.querySelectorAll('.client-option-check')];
   selectedClients = selectAll ? new Set(boxes.map(b => b.value)) : new Set();
@@ -1377,7 +1817,6 @@ function setClientSelection(selectAll){
   updateClientPickerLabel();
   renderTable();
 }
-
 function renderTable(){
   const records = currentFilteredRecords();
   const body = document.getElementById('records-body');
@@ -1403,7 +1842,6 @@ function renderTable(){
   syncSelectAll();
   updateStats();
 }
-
 function syncSelectAll(){
   const visible = currentFilteredRecords().map(r => String(r.awb_number || ''));
   const checked = visible.length > 0 && visible.every(a => selectedAwbs.has(a));
@@ -1411,7 +1849,6 @@ function syncSelectAll(){
   box.checked = checked;
   box.indeterminate = !checked && visible.some(a => selectedAwbs.has(a));
 }
-
 function updateStats(){
   document.getElementById('stat-total').textContent = allRecords.length;
   document.getElementById('stat-selected').textContent = selectedAwbs.size;
@@ -1420,7 +1857,6 @@ function updateStats(){
   document.getElementById('selection-summary').textContent = `${selectedAwbs.size} shipment${selectedAwbs.size === 1 ? '' : 's'} selected`;
   document.getElementById('btn-generate').disabled = selectedAwbs.size === 0;
 }
-
 function exportCsv(){
   const records = selectedAwbs.size ? allRecords.filter(r => selectedAwbs.has(String(r.awb_number || ''))) : currentFilteredRecords();
   if(!records.length){
@@ -1438,31 +1874,32 @@ function exportCsv(){
   URL.revokeObjectURL(url);
   toast(`Exported ${records.length} records`);
 }
-
 function createDataMatrix(awb){
+  const text = String(awb || 'AWB');
   if(typeof bwipjs !== 'undefined' && typeof bwipjs.toSVG === 'function'){
     return bwipjs.toSVG({
       bcid: 'datamatrix',
-      text: String(awb),
-      scale: 2,
+      text,
+      scale: 3,
       padding: 1
     });
   }
   if(typeof bwipjs !== 'undefined' && typeof bwipjs.toCanvas === 'function'){
     const canvas = document.createElement('canvas');
+    canvas.width = 120;
+    canvas.height = 120;
     bwipjs.toCanvas(canvas, {
       bcid: 'datamatrix',
-      text: String(awb),
+      text,
       scale: 3,
       padding: 1
     });
     const dataUrl = canvas.toDataURL('image/png');
-    return `<img src="${dataUrl}" alt="Data Matrix ${escapeHtml(awb)}" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated">`;
+    return `<img src="${dataUrl}" alt="Data Matrix ${escapeHtml(text)}" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated">`;
   }
   return '<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/></svg>';
 }
-
-function buildLabel(row, index){
+function buildMeeshoLabel(row, index){
   const awb = String(row.awb_number || '');
   const custName = String(row.customer_name || 'N/A');
   const custAddr = String(row.customer_address || '');
@@ -1507,7 +1944,7 @@ function buildLabel(row, index){
   const sellerHtml = `Sold by: ${retHtml}`;
 
   const cell = document.createElement('div');
-  cell.className = 'grid-cell';
+  cell.className = 'grid-cell-2x4';
   cell.innerHTML = `
     <div class="lbl-sheet" role="img" aria-label="Shipping label for AWB ${escapeHtml(awb)}">
       ${noiseOverlay}
@@ -1542,7 +1979,7 @@ function buildLabel(row, index){
           </div>
           <div class="lbl-barcode-zone">
             <div class="lbl-awb-text">${escapeHtml(awb)}</div>
-            <svg class="lbl-barcode-svg" id="barcode-${index}"></svg>
+            <svg class="lbl-barcode-svg js-bc-meesho" data-awb="${escapeHtml(awb)}"></svg>
           </div>
         </div>
       </div>
@@ -1594,17 +2031,372 @@ function buildLabel(row, index){
   return cell;
 }
 
+const SNAPDEAL_MARK_SVG = `<svg class="sd-brand-mark" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 21,7.5 12,13 3,7.5" fill="#111"/><polygon points="3,11.5 12,17 21,11.5 21,15.5 12,21 3,15.5" fill="#111"/></svg>`;
+
+const SHIPROCKET_SELLERS = [
+  {
+    name: 'HYD - YMI Ghar Soaps Pvt. Ltd.',
+    lines: [
+      '2-128. Gajularamaram Village, Near',
+      'Gajularamaram Main Road, opposite',
+      'Hanuman Temple, Qutbullapur Mandal,',
+      'Hyderabad, Telangana - 500055'
+    ],
+    gstin: '36AABCY8173A1ZC',
+    contact: '9226572895',
+    email: 'logistics@gharsoaps.in',
+    dims: '7*2*6.5',
+    weight: '100'
+  },
+  {
+    name: 'KMT - Deccan Wellness Hub',
+    lines: [
+      'Plot 18, Industrial Estate,',
+      'Khammam Bypass Road,',
+      'Khammam, Telangana - 507002'
+    ],
+    gstin: '36AAACW4419R1Z2',
+    contact: '9848011223',
+    email: 'support@deccanwellness.in',
+    dims: '8*3*6',
+    weight: '125'
+  }
+];
+
+function getLabelCategory(awb){
+  const u = normalizeAwb(awb);
+  if(/(FPL|MEL|MEO)$/.test(u)) return 'meesho';
+  if(/SDM$/.test(u)) return 'snapdeal';
+  if(/(KAK|K)$/.test(u)) return 'shiprocket';
+  return 'plain';
+}
+
+const CATEGORY_META = {
+  meesho: {
+    key: 'meesho',
+    title: 'Meesho Labels (FPL / MEL / MEO)',
+    grid: '2x4',
+    pageSize: 8,
+    pdfName: 'Meesho_Labels.pdf'
+  },
+  snapdeal: {
+    key: 'snapdeal',
+    title: 'Snapdeal Labels (SDM)',
+    grid: '2x3',
+    pageSize: 6,
+    pdfName: 'Snapdeal_Labels.pdf'
+  },
+  shiprocket: {
+    key: 'shiprocket',
+    title: 'Shiprocket / Shopify Labels (K / KAK)',
+    grid: '2x3',
+    pageSize: 6,
+    pdfName: 'Shiprocket_Labels.pdf'
+  },
+  plain: {
+    key: 'plain',
+    title: 'Plain Barcode Labels (Other AWBs)',
+    grid: '2x4',
+    pageSize: 8,
+    pdfName: 'Plain_Barcode_Labels.pdf'
+  }
+};
+
+function buildSnapdealLabel(row, index){
+  const awb = String(row.awb_number || '');
+  const isFb = Boolean(row._isFallback);
+  const ret = getRandomReturnAddress();
+  const custName = String(row.customer_name || 'N/A');
+  const custAddr = String(row.customer_address || '');
+  const city = String(row.customer_city || '');
+  const state = String(row.customer_state || '');
+  const pin = String(row.pincode || '');
+  const subCode = String(row.client_order_id || (76926401333 + index)) + ' | ' + String(row.sku || FALLBACK_PRODUCTS[index % FALLBACK_PRODUCTS.length].sku);
+  const refNo = 'SLP' + String(awb.replace(/\D/g, '') || '5256058314').padEnd(10, '4').slice(0, 10);
+  const pkdDate = new Date().toISOString().replace('T', ' ').slice(0, 19);
+
+  const nameHtml = isFb ? overprintText(custName, awb + '-sd-n') : escapeHtml(custName);
+  const addrHtml = isFb ? overprintText(custAddr, awb + '-sd-a') : escapeHtml(custAddr);
+  const cityStateHtml = isFb ? overprintText(`${city}_TG , ${state}`, awb + '-sd-cs') : escapeHtml(`${city}_TG , ${state}`);
+  const pinHtml = isFb ? overprintText(pin, awb + '-sd-p') : escapeHtml(pin);
+  const subHtml = isFb ? overprintText(subCode, awb + '-sd-sub') : escapeHtml(subCode);
+  const sellerHtml = [ret.name, ...ret.lines].map((ln, li) => isFb ? overprintText(ln, awb + '-sd-s' + li) : escapeHtml(ln)).join('<br>');
+  const gstinHtml = isFb ? overprintText('24BMTPL4197D1ZP', awb + '-sd-g') : escapeHtml('24BMTPL4197D1ZP');
+  const noiseOverlay = isFb ? renderOverprintNoiseSvg(awb + '-sd-nz') : '';
+
+  const cell = document.createElement('div');
+  cell.className = 'grid-cell-2x3';
+  cell.innerHTML = `
+    <div class="sd-card" role="img" aria-label="Snapdeal label for AWB ${escapeHtml(awb)}">
+      ${noiseOverlay}
+      <div class="sd-head">
+        <div class="sd-brand-box">
+          <div class="sd-brand-row">${SNAPDEAL_MARK_SVG}<span class="sd-brand-name">snapdeal</span></div>
+          <div class="sd-brand-tag">Brand waali quality, Bazaar waali deal</div>
+        </div>
+        <div class="sd-pay-box">COD</div>
+        <div class="sd-items-box">
+          <div class="sd-items-lbl">TOTAL<br>ITEMS</div>
+          <div class="sd-items-val">1</div>
+        </div>
+      </div>
+
+      <div class="sd-awb-row">
+        <div class="sd-awb-main">
+          <div class="sd-carrier">SHADOWFAX</div>
+          <div class="sd-awb-bc-wrap">
+            <svg class="sd-awb-svg js-bc-sd-awb" data-awb="${escapeHtml(awb)}"></svg>
+            <div class="sd-awb-text">${escapeHtml(awb)}</div>
+          </div>
+        </div>
+        <div class="sd-route-col">
+          <div class="sd-route-top">KMT_Kham -F</div>
+          <div class="sd-pkd-bot">PKD: ${escapeHtml(pkdDate)}</div>
+        </div>
+      </div>
+
+      <div class="sd-addr-row">
+        <div class="sd-addr-title">DELIVERY ADDRESS</div>
+        <div class="sd-addr-body${isFb ? ' transit-worn-heavy' : ''}">
+          ${nameHtml}<br>
+          ${addrHtml}
+        </div>
+        <div class="sd-addr-meta${isFb ? ' transit-worn' : ''}">
+          <strong>CITY/STATE</strong> ${cityStateHtml}<br>
+          <strong>PIN</strong> ${pinHtml}
+        </div>
+      </div>
+
+      <div class="sd-sub-row">
+        <div class="sd-sub-left">
+          <div class="sd-sec-lbl">SUBORDER CODE</div>
+          <div class="sd-sub-val${isFb ? ' transit-worn' : ''}">${subHtml}</div>
+        </div>
+        <div class="sd-sub-right">
+          <div class="sd-sec-lbl">QUANTITY</div>
+          <div class="sd-qty-val">1</div>
+        </div>
+      </div>
+
+      <div class="sd-bot-row">
+        <div class="sd-seller-col">
+          <div>
+            <div class="sd-seller-title">SELLER ADDRESS</div>
+            <div class="${isFb ? 'transit-worn' : ''}">${sellerHtml}</div>
+          </div>
+          <div>
+            <div class="sd-gstin">SELLER GSTIN:</div>
+            <div class="${isFb ? 'transit-worn' : ''}">${gstinHtml}</div>
+          </div>
+        </div>
+        <div class="sd-ref-col">
+          <div class="sd-ref-title">Snapdeal Reference No</div>
+          <svg class="sd-ref-svg js-bc-sd-ref" data-ref="${escapeHtml(refNo)}"></svg>
+          <div class="sd-ref-num">${escapeHtml(refNo)}</div>
+          <div class="sd-notice">
+            Snapdeal DOES NOT have any Prize Scheme/lottery / lucky draws.<br>
+            Need Help? Please visit the 'Profile -> My Orders' section in the Snapdeal App for assistance.
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  return cell;
+}
+
+function buildShiprocketLabel(row, index){
+  const awb = String(row.awb_number || '');
+  const isFb = Boolean(row._isFallback);
+  const custName = String(row.customer_name || 'N/A');
+  const custAddr = String(row.customer_address || '');
+  const city = String(row.customer_city || '');
+  const state = String(row.customer_state || '');
+  const pin = String(row.pincode || '');
+  const prod = FALLBACK_PRODUCTS[index % FALLBACK_PRODUCTS.length];
+  const itemText = String(row.sku || `${prod.sku} - Pack of 1`);
+  const orderId = String(row.client_order_id || (14410724 + index));
+  const seller = SHIPROCKET_SELLERS[index % SHIPROCKET_SELLERS.length];
+  const ts = new Date().toISOString().replace('T', ' ').slice(0, 19);
+
+  const nameHtml = isFb ? overprintText(custName, awb + '-sp-n') : escapeHtml(custName);
+  const addrHtml = isFb ? overprintText(`${custAddr}, ${city}, ${state} - ${pin}`, awb + '-sp-a') : escapeHtml(`${custAddr}, ${city}, ${state} - ${pin}`);
+  const itemHtml = isFb ? overprintText(itemText, awb + '-sp-i') : escapeHtml(itemText);
+  const shipHtml = [seller.name, ...seller.lines, `GSTIN: ${seller.gstin}`, `Support: ${seller.contact}`]
+    .map((ln, li) => isFb ? overprintText(ln, awb + '-sp-sh' + li) : escapeHtml(ln)).join('<br>');
+  const retHtml = [seller.name, ...seller.lines]
+    .map((ln, li) => isFb ? overprintText(ln, awb + '-sp-rt' + li) : escapeHtml(ln)).join('<br>');
+  const noiseOverlay = isFb ? renderOverprintNoiseSvg(awb + '-sp-nz') : '';
+
+  const cell = document.createElement('div');
+  cell.className = 'grid-cell-2x3';
+  cell.innerHTML = `
+    <div class="sp-card" role="img" aria-label="Shiprocket label for AWB ${escapeHtml(awb)}">
+      ${noiseOverlay}
+      <div class="sp-top">
+        <div>
+          <div class="sp-sec-title">DELIVERY ADDRESS</div>
+          <div class="sp-deliv-lines">
+            <div class="sp-deliv-name${isFb ? ' transit-worn-heavy' : ''}">${nameHtml}</div>
+            <div class="${isFb ? 'transit-worn' : ''}">${addrHtml}</div>
+          </div>
+        </div>
+        <div class="sp-pay-box">
+          <div class="sp-pay-lbl">Payment Mode</div>
+          <div class="sp-pay-type">COD</div>
+          <div>Collectable Amount : 199.0000</div>
+          <div class="sp-code-line">Origin Code: S44</div>
+          <div class="sp-code-line">Destination Code: KMT</div>
+        </div>
+      </div>
+
+      <div class="sp-awb-band">
+        <div>
+          <div class="sp-awb-num">${escapeHtml(awb)}</div>
+          <div class="sp-msp">Shadowfax MSP</div>
+        </div>
+        <div class="sp-awb-bc-box">
+          <svg class="sp-awb-svg js-bc-sp-awb" data-awb="${escapeHtml(awb)}"></svg>
+        </div>
+      </div>
+
+      <div class="sp-item-band">
+        <div>
+          <div class="sp-sec-title">ITEM NAME (SKU)</div>
+          <div class="sp-item-val${isFb ? ' transit-worn' : ''}">${itemHtml}</div>
+        </div>
+        <div class="sp-qty-col">
+          <div class="sp-sec-title">QTY</div>
+          <div class="sp-qty-val">1</div>
+        </div>
+      </div>
+
+      <div class="sp-inv-band">
+        <div class="sp-inv-left">
+          <div>Invoice Date</div>
+          <div>Invoice Value</div>
+        </div>
+        <div class="sp-inv-right">
+          <div>
+            <div class="sp-shop-id">${escapeHtml(orderId)}</div>
+            <div class="sp-shop-logo">Shopify</div>
+          </div>
+          <div>
+            <div style="text-align:right;font-size:3.8pt;font-weight:700;line-height:1.15">${escapeHtml(ts)}   ₹ 199*</div>
+            <svg class="sp-ref-svg js-bc-sp-ref" data-ref="${escapeHtml(orderId)}"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="sp-addr-split">
+        <div class="sp-addr-col">
+          <div class="sp-sec-title">SHIPPER ADDRESS</div>
+          <div class="${isFb ? 'transit-worn' : ''}">${shipHtml}</div>
+        </div>
+        <div class="sp-addr-col">
+          <div class="sp-sec-title">RETURN ADDRESS</div>
+          <div class="${isFb ? 'transit-worn' : ''}">${retHtml}</div>
+        </div>
+      </div>
+
+      <div class="sp-foot">
+        <div>
+          <div>Dimensions(cms)</div>
+          <div>Weight (grams)</div>
+          <div>inclusive of all taxes</div>
+        </div>
+        <div class="sp-tamper">Do not accept the Open / Tampered Packaging</div>
+        <div class="sp-dims">
+          <div>${escapeHtml(seller.dims)}</div>
+          <div>${escapeHtml(seller.weight)}</div>
+        </div>
+      </div>
+    </div>
+  `;
+  return cell;
+}
+
+function buildPlainBarcodeLabel(row){
+  const awb = String(row.awb_number || '');
+  const isFb = Boolean(row._isFallback);
+  const noiseOverlay = isFb ? renderOverprintNoiseSvg(awb + '-pl-nz') : '';
+  const cell = document.createElement('div');
+  cell.className = 'grid-cell-2x4';
+  cell.innerHTML = `
+    <div class="plain-sheet" role="img" aria-label="Plain barcode label for AWB ${escapeHtml(awb)}">
+      ${noiseOverlay}
+      <svg class="plain-barcode-svg js-bc-plain" data-awb="${escapeHtml(awb)}"></svg>
+      <div class="plain-awb-label">${escapeHtml(awb)}</div>
+    </div>
+  `;
+  return cell;
+}
+
+function renderBarcodesInContainer(container){
+  container.querySelectorAll('.js-bc-meesho').forEach(svg => {
+    const awb = svg.dataset.awb || '';
+    if(!awb) return;
+    try{ JsBarcode(svg, awb, { format:'CODE128', displayValue:false, margin:0, width:2, height:50, lineColor:'#000', background:'#fff' }); }catch(e){}
+  });
+  container.querySelectorAll('.js-bc-sd-awb').forEach(svg => {
+    const awb = svg.dataset.awb || '';
+    if(!awb) return;
+    try{ JsBarcode(svg, awb, { format:'CODE128', displayValue:false, margin:0, width:1.5, height:36, lineColor:'#111', background:'#fff' }); }catch(e){}
+  });
+  container.querySelectorAll('.js-bc-sd-ref').forEach(svg => {
+    const ref = svg.dataset.ref || '';
+    if(!ref) return;
+    try{ JsBarcode(svg, ref, { format:'CODE128', displayValue:false, margin:0, width:1.4, height:32, lineColor:'#111', background:'#fff' }); }catch(e){}
+  });
+  container.querySelectorAll('.js-bc-sp-awb').forEach(svg => {
+    const awb = svg.dataset.awb || '';
+    if(!awb) return;
+    try{ JsBarcode(svg, awb, { format:'CODE128', displayValue:false, margin:0, width:1.4, height:28, lineColor:'#111', background:'#fff' }); }catch(e){}
+  });
+  container.querySelectorAll('.js-bc-sp-ref').forEach(svg => {
+    const ref = svg.dataset.ref || '';
+    if(!ref) return;
+    try{ JsBarcode(svg, ref, { format:'CODE128', displayValue:false, margin:0, width:1.4, height:25, lineColor:'#111', background:'#fff' }); }catch(e){}
+  });
+  container.querySelectorAll('.js-bc-plain').forEach(svg => {
+    const awb = svg.dataset.awb || '';
+    if(!awb) return;
+    try{ JsBarcode(svg, awb, { format:'CODE128', displayValue:false, margin:0, width:2.1, height:90, lineColor:'#000', background:'#fff' }); }catch(e){}
+  });
+}
+
+function buildCategoryPagesElement(catKey, rows){
+  const meta = CATEGORY_META[catKey];
+  const wrapper = document.createElement('div');
+  const pageClass = meta.grid === '2x3' ? 'a4-page-2x3' : 'a4-page-2x4';
+  const builder = catKey === 'meesho'
+    ? buildMeeshoLabel
+    : catKey === 'snapdeal'
+      ? buildSnapdealLabel
+      : catKey === 'shiprocket'
+        ? buildShiprocketLabel
+        : buildPlainBarcodeLabel;
+
+  for(let i = 0; i < rows.length; i += meta.pageSize){
+    const page = document.createElement('div');
+    page.className = pageClass;
+    rows.slice(i, i + meta.pageSize).forEach((row, j) => {
+      page.appendChild(builder(row, i + j));
+    });
+    wrapper.appendChild(page);
+  }
+  renderBarcodesInContainer(wrapper);
+  return wrapper;
+}
+
 function generateLabels(){
   const records = allRecords.filter(r => selectedAwbs.has(String(r.awb_number || '')));
   if(!records.length){
     toast('Select at least one shipment first');
     return;
   }
-  const hasBwip = typeof bwipjs !== 'undefined' && (typeof bwipjs.toSVG === 'function' || typeof bwipjs.toCanvas === 'function');
   const hasBarcode = typeof JsBarcode === 'function';
-  if(!hasBwip || !hasBarcode){
-    const missing = [!hasBwip && 'bwip-js (Data Matrix)', !hasBarcode && 'JsBarcode'].filter(Boolean).join(' & ');
-    toast(`Library failed to load (${missing}). Check CDN/network or reload.`);
+  if(!hasBarcode){
+    toast('JsBarcode failed to load. Check network or reload.');
     return;
   }
   generatedRecords = records;
@@ -1613,40 +2405,91 @@ function generateLabels(){
   root.hidden = false;
   document.getElementById('preview-placeholder').hidden = true;
 
-  for(let i = 0; i < records.length; i += PAGE_SIZE){
-    const page = document.createElement('div');
-    page.className = 'a4-page';
-    records.slice(i, i + PAGE_SIZE).forEach((row, j) => {
-      page.appendChild(buildLabel(row, i + j));
-    });
-    root.appendChild(page);
-  }
+  const grouped = { meesho: [], snapdeal: [], shiprocket: [], plain: [] };
+  records.forEach(r => grouped[getLabelCategory(r.awb_number)].push(r));
 
-  root.querySelectorAll('.lbl-barcode-svg').forEach((svg, i) => {
-    const awb = String(records[i]?.awb_number || '');
-    try{
-      JsBarcode(svg, awb, {
-        format: 'CODE128',
-        displayValue: false,
-        margin: 0,
-        width: 1.5,
-        height: 36,
-        lineColor: '#000',
-        background: '#fff'
-      });
-    }catch(err){
-      console.error('Barcode generation error for AWB:', awb, err);
-    }
+  let totalPages = 0;
+  ['meesho', 'snapdeal', 'shiprocket', 'plain'].forEach(catKey => {
+    const list = grouped[catKey];
+    if(!list.length) return;
+    const meta = CATEGORY_META[catKey];
+    const pagesCount = Math.ceil(list.length / meta.pageSize);
+    totalPages += pagesCount;
+
+    const block = document.createElement('div');
+    block.className = 'cat-group-block';
+    block.dataset.cat = catKey;
+
+    const hdr = document.createElement('div');
+    hdr.className = 'cat-group-header';
+    hdr.innerHTML = `<span>${escapeHtml(meta.title)} · ${list.length} label(s) · ${pagesCount} A4 page(s) (${meta.grid})</span><span class="subtle">${escapeHtml(meta.pdfName)}</span>`;
+    block.appendChild(hdr);
+
+    block.appendChild(buildCategoryPagesElement(catKey, list));
+    root.appendChild(block);
   });
 
   document.getElementById('btn-print').disabled = false;
-  document.getElementById('preview-count').textContent = `${records.length} labels · ${Math.ceil(records.length / PAGE_SIZE)} A4 page(s)`;
+  document.getElementById('preview-count').textContent = `${records.length} labels · ${totalPages} A4 page(s)`;
   updateStats();
-  toast(`Prepared ${records.length} labels`);
+  toast(`Prepared ${records.length} labels across categories`);
   requestAnimationFrame(() => {
     document.getElementById('preview-head').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(() => document.querySelector('#print-root .a4-page')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 450);
   });
+}
+
+async function saveSeparatePdfsByCategory(){
+  if(!generatedRecords.length){
+    toast('Generate labels first');
+    return;
+  }
+  if(typeof html2canvas !== 'function' || !window.jspdf || !window.jspdf.jsPDF){
+    toast('PDF libraries (html2canvas / jsPDF) failed to load.');
+    return;
+  }
+  const btn = document.getElementById('btn-print');
+  btn.disabled = true;
+  const grouped = { meesho: [], snapdeal: [], shiprocket: [], plain: [] };
+  generatedRecords.forEach(r => grouped[getLabelCategory(r.awb_number)].push(r));
+
+  const activeCats = ['meesho', 'snapdeal', 'shiprocket', 'plain'].filter(k => grouped[k].length > 0);
+  const { jsPDF } = window.jspdf;
+
+  try{
+    for(const catKey of activeCats){
+      const meta = CATEGORY_META[catKey];
+      toast(`Saving ${meta.pdfName}...`);
+      const tempContainer = document.createElement('div');
+      tempContainer.style.position = 'fixed';
+      tempContainer.style.left = '-99999px';
+      tempContainer.style.top = '0';
+      tempContainer.appendChild(buildCategoryPagesElement(catKey, grouped[catKey]));
+      document.body.appendChild(tempContainer);
+
+      const pages = [...tempContainer.querySelectorAll('.a4-page-2x4, .a4-page-2x3')];
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+      for(let p = 0; p < pages.length; p++){
+        const canvas = await html2canvas(pages[p], {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff'
+        });
+        const imgData = canvas.toDataURL('image/jpeg', 0.94);
+        if(p > 0) pdf.addPage('a4', 'portrait');
+        pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
+      }
+
+      pdf.save(meta.pdfName);
+      document.body.removeChild(tempContainer);
+    }
+    toast(`Saved ${activeCats.length} PDF file(s)`);
+  }catch(err){
+    console.error(err);
+    toast('PDF export failed: ' + err.message);
+  }finally{
+    btn.disabled = false;
+  }
 }
 
 function init(){
@@ -1683,7 +2526,7 @@ function init(){
   });
   document.getElementById('btn-export').addEventListener('click', exportCsv);
   document.getElementById('btn-generate').addEventListener('click', generateLabels);
-  document.getElementById('btn-print').addEventListener('click', () => window.print());
+  document.getElementById('btn-print').addEventListener('click', saveSeparatePdfsByCategory);
   document.getElementById('btn-match-awbs').addEventListener('click', matchAwbList);
   document.getElementById('btn-clear-awbs').addEventListener('click', () => {
     document.getElementById('awb-batch-input').value = '';
