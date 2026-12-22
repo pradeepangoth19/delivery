@@ -8,6 +8,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- JsBarcode CDN -->
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <!-- QRCode.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
@@ -45,6 +47,26 @@
                 flex-direction: column !important;
                 justify-content: space-between !important;
                 box-sizing: border-box !important;
+            }
+            body.qr-print-mode .print-grid {
+                grid-template-columns: repeat(4, 1fr) !important;
+                grid-template-rows: repeat(5, 1fr) !important;
+                gap: 3mm !important;
+            }
+            body.qr-print-mode .barcode-card {
+                padding: 3px 4px !important;
+                height: 54mm !important;
+                max-height: 54mm !important;
+                justify-content: center !important;
+                align-items: center !important;
+            }
+            body.qr-print-mode .barcode-card img,
+            body.qr-print-mode .barcode-card canvas {
+                max-width: 100% !important;
+                max-height: 100% !important;
+                width: auto !important;
+                height: auto !important;
+                object-fit: contain !important;
             }
         }
     </style>
@@ -392,6 +414,18 @@
                 </div>
 
                 <div class="space-y-1.5">
+                    <label class="text-xs font-semibold text-slate-700 block">Label Format:</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="btn-mode-barcode" class="px-3 py-2 rounded-lg text-xs font-semibold border border-indigo-600 bg-indigo-600 text-white flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="barcode" class="w-4 h-4"></i> Barcode
+                        </button>
+                        <button type="button" id="btn-mode-qr" class="px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="qr-code" class="w-4 h-4"></i> QR Code
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
                     <label for="modal-awb-limit" class="text-xs font-semibold text-slate-700 block">Number of AWBs to take (leave empty for all matching):</label>
                     <input type="number" id="modal-awb-limit" min="1" placeholder="e.g. 50" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                 </div>
@@ -463,6 +497,7 @@
         let filterOneDayZeroAttempt = false;
         let filterUrgentDelivery = false;
         let awbLimitCount = null;
+        let printMode = 'barcode'; // 'barcode' | 'qr'
 
         document.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
@@ -563,11 +598,32 @@
                 applyFiltersAndRender();
             });
 
+            document.getElementById('btn-mode-barcode').addEventListener('click', () => setPrintMode('barcode'));
+            document.getElementById('btn-mode-qr').addEventListener('click', () => setPrintMode('qr'));
+
             document.getElementById('btn-print').addEventListener('click', openPrintSplitModal);
             document.getElementById('btn-close-print-modal').addEventListener('click', closePrintSplitModal);
             document.getElementById('btn-cancel-print-modal').addEventListener('click', closePrintSplitModal);
             document.getElementById('btn-recalculate-splits').addEventListener('click', generateSplitPrintButtons);
             document.getElementById('input-split-parts').addEventListener('input', generateSplitPrintButtons);
+
+            window.addEventListener('afterprint', () => {
+                document.body.classList.remove('qr-print-mode');
+            });
+        }
+
+        function setPrintMode(mode) {
+            printMode = mode;
+            const barcodeBtn = document.getElementById('btn-mode-barcode');
+            const qrBtn = document.getElementById('btn-mode-qr');
+
+            if (mode === 'qr') {
+                qrBtn.className = "px-3 py-2 rounded-lg text-xs font-semibold border border-indigo-600 bg-indigo-600 text-white flex items-center justify-center gap-1.5 transition";
+                barcodeBtn.className = "px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1.5 transition";
+            } else {
+                barcodeBtn.className = "px-3 py-2 rounded-lg text-xs font-semibold border border-indigo-600 bg-indigo-600 text-white flex items-center justify-center gap-1.5 transition";
+                qrBtn.className = "px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1.5 transition";
+            }
         }
 
         function isUrgentRecord(r) {
@@ -639,6 +695,7 @@
             }
             document.getElementById('modal-awb-limit').value = awbLimitCount || '';
             document.getElementById('modal-total-barcodes').textContent = validRecords.length;
+            setPrintMode(printMode);
             document.getElementById('print-split-modal').classList.remove('hidden');
             generateSplitPrintButtons();
         }
@@ -691,7 +748,13 @@
                 `;
 
                 btn.addEventListener('click', () => {
-                    renderBarcodes(partRecords);
+                    if (printMode === 'qr') {
+                        document.body.classList.add('qr-print-mode');
+                        renderQRCodes(partRecords);
+                    } else {
+                        document.body.classList.remove('qr-print-mode');
+                        renderBarcodes(partRecords);
+                    }
                     setTimeout(() => {
                         window.print();
                     }, 200);
@@ -1130,6 +1193,51 @@
                     <td class="p-3 max-w-md text-slate-600 truncate" title="${rec.address}">${rec.address}</td>
                 `;
                 tbody.appendChild(tr);
+            });
+
+            lucide.createIcons();
+        }
+
+        function renderQRCodes(records) {
+            const grid = document.getElementById('barcode-grid');
+            grid.innerHTML = '';
+
+            const validRecords = records.filter(r => r.awb && r.awb !== '-');
+
+            if (validRecords.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-10 text-center bg-white rounded-xl border border-dashed border-slate-300 text-slate-400">
+                        <i data-lucide="qr-code" class="w-10 h-10 mx-auto mb-2 opacity-40"></i>
+                        <p class="text-sm">No valid AWB codes to render QR codes for current selection.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            validRecords.forEach((rec, idx) => {
+                const card = document.createElement('div');
+                const qrId = `qr-code-${idx}`;
+
+                card.className = "barcode-card bg-white rounded-xl shadow-sm border border-slate-200 p-1 flex items-center justify-center";
+                card.innerHTML = `
+                    <div id="${qrId}" class="w-full h-full flex items-center justify-center"></div>
+                `;
+
+                grid.appendChild(card);
+
+                try {
+                    new QRCode(document.getElementById(qrId), {
+                        text: rec.awb,
+                        width: 140,
+                        height: 140,
+                        colorDark: "#0f172a",
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                } catch (e) {
+                    console.error("QRCode error:", e);
+                }
             });
 
             lucide.createIcons();
