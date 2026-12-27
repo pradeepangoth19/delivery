@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Multi-Marketplace Label Manager (Meesho · Snapdeal · Shiprocket · Plain)</title>
+<title>Multi-Marketplace Label Manager (Meesho · Snapdeal · Shiprocket · Ajio · Plain)</title>
 <style>
 :root{
   --navy:#172554;
@@ -344,7 +344,7 @@ tbody tr:hover{background:#fafbff}
   color:var(--ink);
 }
 
-/* Label print geometry: A4 Portrait (210mm x 297mm), 2x4 & 2x3 */
+/* Label print geometry: A4 Portrait (210mm x 297mm), 2x4, 2x3, & 2x2 */
 #print-root{
   background:#e5e7eb;
   padding:18px;
@@ -504,23 +504,111 @@ tbody tr:hover{background:#fafbff}
 .sp-tamper{text-align:center;font-size:4.1pt;font-weight:800;line-height:1.15}
 .sp-dims{text-align:right;font-size:3.7pt;font-weight:700;line-height:1.15}
 
-@page{size:A4 portrait;margin:0}
+
+
+
+
+/* 2x2 Grid for Ajio (AJI) & SaathStore (K-suffix) */
+.a4-page-2x2{
+  width:210mm;height:297mm;padding:6mm;margin:0 auto 18px;
+  display:grid;grid-template-columns:repeat(2,97mm);grid-template-rows:repeat(2,140mm);
+  column-gap:4mm;row-gap:5mm;
+  page-break-after:always;break-after:page;
+  background:#fff;overflow:hidden;box-shadow:0 4px 16px #0f172a18;
+}
+.grid-cell-2x2{
+  width:97mm;height:140mm;border:0.45mm solid #111;
+  overflow:hidden;break-inside:avoid;background:#fff;
+  position:relative;display:flex;flex-direction:column;
+}
+
+/* Ajio card */
+.aj-card{width:100%;height:100%;display:flex;flex-direction:column;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;position:relative;overflow:hidden}
+.aj-top{display:grid;grid-template-columns:55% 45%;border-bottom:0.45mm solid #111;height:39mm;flex:0 0 auto}
+.aj-shipto{border-right:0.45mm solid #111;padding:1.8mm 2.2mm;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;min-width:0}
+.aj-shipto-title{font-size:7.6pt;font-weight:800;margin-bottom:0.8mm;line-height:1.1}
+.aj-shipto-name{font-size:7.4pt;font-weight:800;line-height:1.18;margin-bottom:0.5mm}
+.aj-shipto-addr{font-size:6.4pt;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+.aj-shipto-loc{font-size:6.8pt;font-weight:700;line-height:1.2;display:flex;justify-content:space-between;gap:2mm;margin-top:0.8mm}
+.aj-shipto-pin{font-size:7.2pt;font-weight:800;line-height:1.2;display:flex;justify-content:space-between;gap:2mm;margin-top:0.4mm}
+.aj-addr-type{font-size:6.2pt;font-weight:700;margin-top:0.6mm}
+.aj-top-right{display:flex;flex-direction:column;justify-content:space-between;padding:1.8mm 2.2mm;min-width:0}
+.aj-logo{font-size:21pt;font-weight:900;letter-spacing:0.04em;line-height:1;text-align:center;margin-top:1.5mm}
+.aj-pay-block{border-top:0.45mm solid #111;padding-top:1.5mm;font-size:6.6pt;line-height:1.35}
+.aj-pay-row{display:flex;justify-content:space-between;font-weight:700}
+.aj-collect-row{font-weight:800;margin-top:0.5mm}
+.aj-mid{display:grid;grid-template-columns:63% 37%;border-bottom:0.45mm solid #111;height:31mm;flex:0 0 auto}
+.aj-bc-col{border-right:0.45mm solid #111;padding:1.4mm 2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+.aj-bc-svg{width:96%;height:19mm;display:block}
+.aj-awb-text{font-size:8.6pt;font-weight:800;letter-spacing:0.12em;margin-top:1mm;text-align:center}
+.aj-carrier-col{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.aj-carrier-top{padding:1.4mm 1.8mm;font-size:5.6pt;line-height:1.35;border-bottom:0.45mm solid #111}
+.aj-sh-box{flex:1 1 auto;display:flex;align-items:center;justify-content:center;font-size:19pt;font-weight:900;letter-spacing:0.04em}
+.aj-route-row{display:grid;grid-template-columns:30% 35% 35%;border-bottom:0.45mm solid #111;height:13mm;flex:0 0 auto}
+.aj-route-cell{border-right:0.45mm solid #111;padding:1mm 1.6mm;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.aj-route-cell:last-child{border-right:0}
+.aj-route-lbl{font-size:5.2pt;font-weight:700;color:#222}
+.aj-route-val{font-size:9.2pt;font-weight:900;line-height:1.15;margin-top:0.3mm}
+.aj-dm-row{display:grid;grid-template-columns:38% 62%;border-bottom:0.45mm solid #111;height:33mm;flex:0 0 auto}
+.aj-dm-col{border-right:0.45mm solid #111;display:flex;align-items:center;justify-content:center;padding:2mm}
+.aj-dm-box{width:27mm;height:27mm;display:flex;align-items:center;justify-content:center}
+.aj-dm-box svg,.aj-dm-box img{width:100%;height:100%;display:block;object-fit:contain;shape-rendering:crispEdges}
+.aj-meta-col{padding:1.8mm 2.2mm;display:flex;flex-direction:column;justify-content:space-between;font-size:6.4pt;line-height:1.25;min-width:0}
+.aj-meta-item{display:flex;flex-direction:column}
+.aj-meta-k{font-size:5.2pt;font-weight:700;color:#333}
+.aj-meta-v{font-size:7.2pt;font-weight:800;word-break:break-all}
+.aj-bot{display:grid;grid-template-columns:62% 38%;flex:1 1 auto;min-height:0;overflow:hidden}
+.aj-consignor{border-right:0.45mm solid #111;padding:1.5mm 2mm;display:flex;flex-direction:column;justify-content:space-between;font-size:5.4pt;line-height:1.22;overflow:hidden}
+.aj-consignor-head{font-weight:800;margin-bottom:0.4mm}
+.aj-consignor-loc{display:flex;justify-content:space-between;font-weight:700;margin-top:0.6mm}
+.aj-bot-right{display:flex;flex-direction:column}
+.aj-bot-right-top{height:6mm;border-bottom:0.45mm solid #111}
+.aj-bot-right-empty{flex:1 1 auto}
+
+/* SaathStore card */
+.ss-card{width:100%;height:100%;display:flex;flex-direction:column;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;position:relative;overflow:hidden;padding:2mm 2.4mm}
+.ss-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:0.45mm solid #111;padding-bottom:1.4mm}
+.ss-brand-title{font-size:9.5pt;font-weight:900;line-height:1.1}
+.ss-brand-sub{font-size:7.4pt;font-weight:700;line-height:1.15}
+.ss-gstin{font-size:6.2pt;font-weight:700}
+.ss-barcode-band{border-bottom:0.45mm solid #111;padding:1.8mm 0;display:flex;flex-direction:column;align-items:center}
+.ss-bc-svg{width:92%;height:18mm;display:block}
+.ss-bc-caption{font-size:6.8pt;font-weight:700;margin-top:0.8mm;text-align:center}
+.ss-mid{display:grid;grid-template-columns:64% 36%;border-bottom:0.45mm solid #111;min-height:36mm}
+.ss-ship{border-right:0.45mm solid #111;padding:1.5mm 2mm;font-size:6.5pt;line-height:1.28}
+.ss-ship-title{font-weight:800;margin-bottom:0.6mm}
+.ss-cod{padding:1.5mm 1.8mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:7.4pt;font-weight:900;line-height:1.25}
+.ss-meta-band{display:grid;grid-template-columns:55% 45%;border-bottom:0.45mm solid #111;padding:1.4mm 0;font-size:6pt;line-height:1.3}
+.ss-meta-left{padding-right:1.5mm;border-right:0.35mm solid #94a3b8}
+.ss-meta-right{padding-left:1.5mm}
+.ss-items{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between;padding:1.4mm 0;font-size:5.9pt;line-height:1.25}
+.ss-items-head,.ss-items-row,.ss-items-inv{display:grid;grid-template-columns:46% 22% 10% 22%;gap:1mm;align-items:center}
+.ss-items-head{font-weight:800;border-bottom:0.35mm solid #111;padding-bottom:0.5mm}
+.ss-items-inv{display:flex;justify-content:space-between;font-weight:700;border-top:0.35mm solid #cbd5e1;padding-top:0.6mm}
+.ss-foot{border-top:0.45mm solid #111;padding-top:1mm;font-size:5.6pt;line-height:1.25}
+
 @media print{
-  html,body{width:210mm;margin:0;padding:0;background:#fff}
-  .topbar,.toast,.cat-group-header,.help-row{display:none!important}
-  main{display:block!important;max-width:none;margin:0;padding:0}
-  main>:not(#print-root){display:none!important}
-  #print-root{display:block!important;padding:0;margin:0;background:#fff;border:0;border-radius:0;min-height:0;overflow:visible}
+  @page{size:A4 portrait;margin:0}
+  html,body{width:210mm;margin:0!important;padding:0!important;background:#fff!important}
+  body > :not(#print-root){display:none!important}
+  main > :not(#print-root){display:none!important}
+  .topbar,.toast,.error-box,.preview-head,.help-row{display:none!important}
+  main{max-width:none!important;margin:0!important;padding:0!important}
+  #print-root{display:block!important;position:static!important;width:210mm!important;padding:0!important;margin:0!important;background:#fff!important;border:0!important;border-radius:0!important;min-height:0!important;overflow:visible!important}
+  .cat-group-header{display:none!important}
+  .cat-group-block{margin:0!important;padding:0!important;break-after:page;page-break-after:always}
+  .cat-group-block:last-child{break-after:auto;page-break-after:auto}
   body[data-print-cat] #print-root .cat-group-block{display:none!important}
   body[data-print-cat="meesho"] #print-root .cat-group-block[data-cat="meesho"]{display:block!important}
   body[data-print-cat="snapdeal"] #print-root .cat-group-block[data-cat="snapdeal"]{display:block!important}
   body[data-print-cat="shiprocket"] #print-root .cat-group-block[data-cat="shiprocket"]{display:block!important}
+  body[data-print-cat="saathstore"] #print-root .cat-group-block[data-cat="saathstore"]{display:block!important}
+  body[data-print-cat="ajio"] #print-root .cat-group-block[data-cat="ajio"]{display:block!important}
   body[data-print-cat="plain"] #print-root .cat-group-block[data-cat="plain"]{display:block!important}
-  .cat-group-block + .cat-group-block{margin-top:0}
-  .a4-page,.a4-page-2x4{margin:0;width:210mm;height:297mm;padding:8.5mm 5mm;box-shadow:none;page-break-after:always;break-after:page}
-  .a4-page-2x3{margin:0;width:210mm;height:297mm;padding:6mm;box-shadow:none;page-break-after:always;break-after:page}
-  .a4-page:last-child,.a4-page-2x4:last-child,.a4-page-2x3:last-child{page-break-after:auto;break-after:auto}
+  .a4-page,.a4-page-2x4,.a4-page-2x3,.a4-page-2x2{margin:0!important;box-shadow:none!important;page-break-after:always;break-after:page}
+  .a4-page:last-child,.a4-page-2x4:last-child,.a4-page-2x3:last-child,.a4-page-2x2:last-child{page-break-after:auto;break-after:auto}
 }
+
 </style>
 </head>
 <body>
@@ -530,10 +618,10 @@ tbody tr:hover{background:#fafbff}
       <div class="brand-mark">📦</div>
       <div>
         <h1>Multi-Marketplace Label Manager</h1>
-        <p>Meesho · Snapdeal · Shiprocket / Shopify · Plain Barcode</p>
+        <p>Meesho · Snapdeal · Shiprocket / Shopify · Ajio · Plain Barcode</p>
       </div>
     </div>
-    <div class="api-pill" id="api-status"><span class="api-dot"></span> Standby · Match AWBs to load</div>
+<div class="api-pill" id="api-status"><span class="api-dot"></span> Standby · Match AWBs to load</div>
   </div>
 </header>
 
@@ -572,12 +660,12 @@ tbody tr:hover{background:#fafbff}
     </div>
     <textarea id="awb-batch-input" rows="5" style="width:100%;resize:vertical;border:1px solid #cbd5e1;border-radius:9px;padding:11px;font:12px Consolas,monospace" placeholder="SF4282195099FPL
 SF4339794267FPL
-SF4333334541FPL"></textarea>
+SF4370667915AJI"></textarea>
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:10px">
       <input id="awb-file-input" type="file" accept=".csv,.txt,.xls,.xlsx" multiple style="max-width:100%">
-      <button class="btn btn-primary" id="btn-match-awbs">⇄ Match AWBs</button>
-      <button class="btn btn-light" id="btn-clear-awbs">Clear input</button>
-      <span class="subtle" id="awb-match-status" aria-live="polite">Paste or upload AWBs and click Match AWBs to fetch & display records.</span>
+      <button type="button" class="btn btn-primary" id="btn-one-flow">⚡ Match, Extract &amp; Generate <span id="one-flow-text"></span></button>
+      <button type="button" class="btn btn-light" id="btn-clear-awbs">Clear</button>
+      <span class="subtle" id="awb-match-status" aria-live="polite">Paste or upload AWBs and click once.</span>
     </div>
   </section>
 
@@ -611,7 +699,7 @@ SF4333334541FPL"></textarea>
     </div>
     <div class="selection-bar">
       <span id="selection-summary">0 shipments selected</span>
-      <span class="subtle">Tip: unmatched AWBs are automatically prepared with transit-worn placeholder details.</span>
+      <span class="subtle" id="dto-skip-note">Tip: AWBs ending in R are tracked as DTO_Shadowfax (excluded from labels).</span>
     </div>
   </section>
 
@@ -625,6 +713,8 @@ SF4333334541FPL"></textarea>
       <button class="btn btn-green" id="btn-pdf-meesho" data-cat="meesho" disabled>⇩ Meesho PDF</button>
       <button class="btn btn-green" id="btn-pdf-snapdeal" data-cat="snapdeal" disabled>⇩ Snapdeal PDF</button>
       <button class="btn btn-green" id="btn-pdf-shiprocket" data-cat="shiprocket" disabled>⇩ Shiprocket PDF</button>
+      <button class="btn btn-green" id="btn-pdf-saathstore" data-cat="saathstore" disabled>⇩ SaathStore PDF</button>
+      <button class="btn btn-green" id="btn-pdf-ajio" data-cat="ajio" disabled>⇩ Ajio PDF</button>
       <button class="btn btn-green" id="btn-pdf-plain" data-cat="plain" disabled>⇩ Plain PDF</button>
     </div>
   </div>
@@ -636,7 +726,7 @@ SF4333334541FPL"></textarea>
     <span>● Data source: Google Apps Script (on-demand)</span>
     <span>● 2D Code: Data Matrix (L-border)</span>
     <span>● Barcode: CODE128</span>
-    <span>● Sheet: A4 portrait, 2×4 (98×67 mm) & 2×3</span>
+    <span>● Sheet: A4 portrait, 2×4 (98×67 mm), 2×3 & 2×2 (98×140 mm)</span>
   </div>
 </main>
 
@@ -658,6 +748,7 @@ let apiLoaded = false;
 let allRecords = [];
 let selectedAwbs = new Set();
 let generatedRecords = [];
+let dtoShadowfaxRecords = [];
 let selectedClients = new Set();
 
 const RETURN_ADDRESSES = [
@@ -691,11 +782,22 @@ const SHIPROCKET_SELLERS = [
   { name:'HYD - YMI Ghar Soaps Pvt. Ltd.', lines:['2-128. Gajularamaram Village, Near','Gajularamaram Main Road, opposite','Hanuman Temple, Qutbullapur Mandal,','Hyderabad, Telangana - 500055'], gstin:'36AABCY8173A1ZC', contact:'9226572895', dims:'7*2*6.5', weight:'100' },
   { name:'KMT - Deccan Wellness Hub', lines:['Plot 18, Industrial Estate,','Khammam Bypass Road,','Khammam, Telangana - 507002'], gstin:'36AAACW4419R1Z2', contact:'9848011223', dims:'8*3*6', weight:'125' }
 ];
+const AJIO_CONSIGNORS = [
+  { node:'TBW2', name:'FASHION FACTORY', lines:['Upper Ground and First Floor Hashmi','Market Plot No 206 260 1 Bahlolpur'], state:'UTTAR', pin:'261135' },
+  { node:'MUM4', name:'RELIANCE RETAIL LTD', lines:['Plot 45, Gala No. 8, Bhiwandi','Logistics Park, Dapoda Road'], state:'MAHARASHTRA', pin:'421302' },
+  { node:'DEL1', name:'AJIO FULFILLMENT HUB', lines:['Sector 18, Industrial Estate','NH-48, Gurugram'], state:'HARYANA', pin:'122015' },
+  { node:'HYD3', name:'AJIO DISTRIBUTION CTR', lines:['Sy No 142, Medchal Highway','Kompally, Hyderabad'], state:'TELANGANA', pin:'500014' }
+];
+const AJIO_ORIGINS = ['ANR','BOM','DEL','BLR','HYD'];
+const AJIO_DESTS = ['PDI','KMT','WGL','VJA'];
+const AJIO_ROUTING = ['S/41','S/39','S/40','S/44'];
 
 const CATEGORY_META = {
   meesho:     { key:'meesho',     title:'Meesho Labels (FPL / MEL / MEO)', grid:'2x4', pageSize:8, btnId:'btn-pdf-meesho',     label:'Meesho',     slug:'meesholabels' },
   snapdeal:   { key:'snapdeal',   title:'Snapdeal Labels (SDM)',           grid:'2x3', pageSize:6, btnId:'btn-pdf-snapdeal',   label:'Snapdeal',   slug:'snapdeallabels' },
   shiprocket: { key:'shiprocket', title:'Shiprocket / Shopify (K / KAK)',  grid:'2x3', pageSize:6, btnId:'btn-pdf-shiprocket', label:'Shiprocket', slug:'shiprocketlabels' },
+  saathstore: { key:'saathstore', title:'SaathStore / K-Suffix (2×2)',     grid:'2x2', pageSize:4, btnId:'btn-pdf-saathstore', label:'SaathStore', slug:'saathstorelabels' },
+  ajio:       { key:'ajio',       title:'Ajio Labels (AJI)',               grid:'2x2', pageSize:4, btnId:'btn-pdf-ajio',       label:'Ajio',       slug:'ajiolabels' },
   plain:      { key:'plain',      title:'Plain Barcode Labels',            grid:'2x4', pageSize:8, btnId:'btn-pdf-plain',      label:'Plain',      slug:'plainlabels' }
 };
 
@@ -703,11 +805,37 @@ function getCategoryExportBaseName(catKey, count){ return `${count}${CATEGORY_ME
 function activeReturnAddresses(){ return RETURN_ADDRESSES.filter(a => a.enabled && a.lines?.length); }
 function getRandomReturnAddress(){ const l = activeReturnAddresses(); return l[Math.floor(Math.random() * l.length)] || RETURN_ADDRESSES[0]; }
 function makeOrderNumber(awb){ const d = String(awb || '').replace(/\D/g, '').padEnd(10, '7').slice(0, 10); return `354${d}${Math.floor(10000000 + Math.random() * 90000000)}_1`; }
-function escapeHtml(v){ return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'"'}[c])); }
+function makeAjioDigits(awb, len = 10){ return String(awb || '').replace(/\D/g, '').padEnd(len, '7').slice(0, len); }
+function escapeHtml(v){ return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toast(msg){ const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 3200); }
 function setApiStatus(ok, label){ document.getElementById('api-status').innerHTML = `<span class="api-dot" style="background:${ok ? '#34d399' : '#fbbf24'}"></span>${escapeHtml(label)}`; }
 function normalizeAwb(v){ return String(v ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
-function getLabelCategory(awb){ const u = normalizeAwb(awb); if(/(FPL|MEL|MEO)$/.test(u)) return 'meesho'; if(/SDM$/.test(u)) return 'snapdeal'; if(/(KAK|K)$/.test(u)) return 'shiprocket'; return 'plain'; }
+function isGharSoapsRecord(row){
+  const text = [
+    row?.client, row?.seller_name, row?.seller, row?.brand,
+    row?.sku, row?.product_sku, row?.product_name, row?.item_name
+  ].filter(Boolean).join(' ').toLowerCase();
+  return text.includes('ghar soaps') || text.includes('ymi ghar');
+}
+function isDtoShadowfaxAwb(awb){
+  const u = normalizeAwb(awb);
+  return u.length > 0 && u.endsWith('R');
+}
+function getLabelCategory(awb, row = null){
+  const u = normalizeAwb(awb);
+  if(/^R/.test(u)) return 'plain';
+  if(/(FPL|MEL|MEO)$/.test(u)) return 'meesho';
+  if(/SDM$/.test(u)) return 'snapdeal';
+  if(/AJI$/.test(u)) return 'ajio';
+  if(/KAK$/.test(u)) return 'shiprocket';
+  if(/K$/.test(u)){
+    if(isGharSoapsRecord(row)) return 'shiprocket';
+    // Keep current Shiprocket label for KR or K + any other letter (e.g. KA, KB, KC... where char before K is a letter)
+    if(/[A-Z]K$/.test(u)) return 'shiprocket';
+    return 'saathstore';
+  }
+  return 'plain';
+}
 
 function overprintText(text, seedStr = ''){
   const s = String(text ?? ''); if(!s) return '';
@@ -750,6 +878,19 @@ async function readAwbFile(file){
   const ext = (file.name.split('.').pop() || '').toLowerCase();
   if(ext === 'xlsx' || ext === 'xls'){
     const wb = XLSX.read(await file.arrayBuffer(), { type:'array' });
+    const awbValues = [];
+    wb.SheetNames.forEach(n => {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[n], { defval:'' });
+      rows.forEach(row => {
+        Object.keys(row).forEach(key => {
+          if(/awb/i.test(key)){
+            const val = String(row[key] ?? '').trim();
+            if(val) awbValues.push(val);
+          }
+        });
+      });
+    });
+    if(awbValues.length) return awbValues.join('\n');
     return wb.SheetNames.map(n => XLSX.utils.sheet_to_csv(wb.Sheets[n])).join('\n');
   }
   return await file.text();
@@ -776,24 +917,72 @@ async function ensureApiData(forceRefresh = false){
     return false;
   }finally{ clearTimeout(timer); }
 }
-async function matchAwbList(){
+function setOneFlowProgress(pct, label, state = 'idle'){
+  const txt = document.getElementById('one-flow-text');
+  if(!txt) return;
+  txt.textContent = pct > 0 ? `(${pct}% · ${label})` : '';
+}
+
+async function runOneFlowPipeline(){
   const status = document.getElementById('awb-match-status');
+  const fileInput = document.getElementById('awb-file-input');
+  const files = [...fileInput.files];
+  const btn = document.getElementById('btn-one-flow');
   const chunks = [document.getElementById('awb-batch-input').value];
-  const btn = document.getElementById('btn-match-awbs'); btn.disabled = true;
+
+  btn.disabled = true;
+  setOneFlowProgress(15, 'Progress 15% · Reading…', 'run');
   try{
-    for(const f of [...document.getElementById('awb-file-input').files]) chunks.push(await readAwbFile(f));
+    if(files.length > 0){
+      setOneFlowProgress(35, `Extracting ${files.length} file(s)…`, 'run');
+      for(const f of files) chunks.push(await readAwbFile(f));
+    }
     const tokens = extractAwbTokens(chunks.join('\n'));
-    if(!tokens.length){ status.textContent = 'No AWB-like values found.'; return; }
+    if(!tokens.length){
+      status.textContent = 'No AWB-like values found.';
+      setOneFlowProgress(0, '⚡ Match, Extract & Generate', 'idle');
+      return;
+    }
+
+    setOneFlowProgress(60, 'Matching AWBs…', 'run');
     const apiOk = await ensureApiData(false);
     const lookup = new Map();
     apiCache.forEach(r => { const k = normalizeAwb(r.awb_number); if(k && !lookup.has(k)) lookup.set(k, r); });
+
     let matched = 0, fallback = 0;
-    allRecords = tokens.map(t => { const f = lookup.get(t); if(f){ matched++; return f; } fallback++; return buildFallbackRecord(t); });
+    const activeRecords = [];
+    dtoShadowfaxRecords = [];
+    tokens.forEach(t => {
+      const f = lookup.get(t);
+      const rec = f || buildFallbackRecord(t);
+      if(isDtoShadowfaxAwb(t)){
+        dtoShadowfaxRecords.push({ ...rec, client: 'DTO_Shadowfax' });
+      }else{
+        if(f) matched++; else fallback++;
+        activeRecords.push(rec);
+      }
+    });
+
+    allRecords = activeRecords;
     selectedAwbs = new Set(allRecords.map(r => String(r.awb_number || '')));
-    populateClientFilter(); renderTable();
-    status.textContent = `${tokens.length} AWBs · ${matched} matched · ${fallback} fallback` + (apiOk ? '' : ' [API failed]');
-  }finally{ btn.disabled = false; }
+    populateClientFilter();
+    renderTable();
+
+    setOneFlowProgress(88, 'Generating labels…', 'run');
+    if(allRecords.length){
+      generateLabels();
+    }
+
+    status.textContent = `${activeRecords.length} active AWBs (${matched} matched, ${fallback} fallback) · ${dtoShadowfaxRecords.length} DTO_Shadowfax skipped` + (apiOk ? '' : ' [API failed]');
+    setOneFlowProgress(100, 'Done', 'done');
+    setTimeout(() => {
+      if(!btn.disabled) setOneFlowProgress(0, '⚡ Match, Extract & Generate', 'idle');
+    }, 2600);
+  }finally{
+    btn.disabled = false;
+  }
 }
+
 async function refreshApiCache(){
   const btn = document.getElementById('btn-refresh'); btn.disabled = true;
   if(await ensureApiData(true)){
@@ -839,12 +1028,44 @@ function syncSelectAll(){
   const checked = vis.length > 0 && vis.every(a => selectedAwbs.has(a));
   const box = document.getElementById('select-all'); box.checked = checked; box.indeterminate = !checked && vis.some(a => selectedAwbs.has(a));
 }
+
+function renderOdometer(el, val){
+  if(!el) return;
+  const str = String(Math.max(0, Number(val) || 0));
+  if(el.dataset.odoVal === str) return;
+  el.dataset.odoVal = str;
+  el.className = 'stat-value odometer';
+  el.innerHTML = str.split('').map((ch, i) => `<span class="odo-digit is-ticking" style="transition-delay:${i*45}ms">${escapeHtml(ch)}</span>`).join('');
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      el.querySelectorAll('.odo-digit').forEach(d => d.classList.remove('is-ticking'));
+    }, 260);
+  });
+}
+function morphButtonState(btn, state = 'done', holdMs = 1300){
+  if(!btn) return;
+  btn.classList.remove('is-progress','is-success');
+  if(state === 'progress'){
+    btn.classList.add('is-progress');
+  }else if(state === 'success'){
+    btn.classList.add('is-success');
+    clearTimeout(btn._morphTimer);
+    btn._morphTimer = setTimeout(() => btn.classList.remove('is-success'), holdMs);
+  }
+}
+
 function updateStats(){
   document.getElementById('stat-total').textContent = allRecords.length;
   document.getElementById('stat-selected').textContent = selectedAwbs.size;
   document.getElementById('stat-labels').textContent = generatedRecords.length;
-  document.getElementById('stat-pages').textContent = Math.ceil(generatedRecords.length / PAGE_SIZE);
+  let totalPages = 0;
+  ['meesho','snapdeal','shiprocket','saathstore','ajio','plain'].forEach(k => {
+    const cnt = generatedRecords.filter(r => getLabelCategory(r.awb_number, r) === k).length;
+    if(cnt) totalPages += Math.ceil(cnt / CATEGORY_META[k].pageSize);
+  });
+  document.getElementById('stat-pages').textContent = totalPages;
   document.getElementById('selection-summary').textContent = `${selectedAwbs.size} shipment${selectedAwbs.size===1?'':'s'} selected`;
+  const dtoNote = document.getElementById('dto-skip-note'); if(dtoNote) dtoNote.textContent = dtoShadowfaxRecords.length ? `${dtoShadowfaxRecords.length} DTO_Shadowfax shipment(s) ending in R excluded from labels.` : 'Tip: AWBs ending in R are tracked as DTO_Shadowfax (excluded from labels).';
   document.getElementById('btn-generate').disabled = selectedAwbs.size === 0;
 }
 function exportCsv(){
@@ -887,6 +1108,197 @@ function buildShiprocketLabel(row, index){
   cell.innerHTML = `<div class="sp-card"><div class="sp-top"><div><div class="sp-sec-title">DELIVERY ADDRESS</div><div class="sp-deliv-lines"><div class="sp-deliv-name">${escapeHtml(row.customer_name||'N/A')}</div><div>${escapeHtml(row.customer_address||'')}, ${escapeHtml(row.customer_city||'')} - ${escapeHtml(row.pincode||'')}</div></div></div><div class="sp-pay-box"><div class="sp-pay-lbl">Payment Mode</div><div class="sp-pay-type">COD</div><div>Collectable Amount : 199.0000</div><div class="sp-code-line">Origin Code: S44 · Dest: KMT</div></div></div><div class="sp-awb-band"><div><div class="sp-awb-num">${escapeHtml(awb)}</div><div class="sp-msp">Shadowfax MSP</div></div><div class="sp-awb-bc-box"><svg class="sp-awb-svg js-bc-sp-awb" data-awb="${escapeHtml(awb)}"></svg></div></div><div class="sp-item-band"><div><div class="sp-sec-title">ITEM NAME (SKU)</div><div class="sp-item-val">${escapeHtml(row.sku || FALLBACK_PRODUCTS[index%FALLBACK_PRODUCTS.length].sku)}</div></div><div class="sp-qty-col"><div class="sp-sec-title">QTY</div><div class="sp-qty-val">1</div></div></div><div class="sp-inv-band"><div class="sp-inv-left">Invoice Date / Value</div><div class="sp-inv-right"><div><div class="sp-shop-id">${escapeHtml(orderId)}</div><div class="sp-shop-logo">Shopify</div></div><div><svg class="sp-ref-svg js-bc-sp-ref" data-ref="${escapeHtml(orderId)}"></svg></div></div></div><div class="sp-addr-split"><div class="sp-addr-col"><div class="sp-sec-title">SHIPPER ADDRESS</div>${escapeHtml([seller.name,...seller.lines].join(', '))}</div><div class="sp-addr-col"><div class="sp-sec-title">RETURN ADDRESS</div>${escapeHtml([seller.name,...seller.lines].join(', '))}</div></div><div class="sp-foot"><div>Dimensions(cms) / Weight</div><div class="sp-tamper">Do not accept the Open / Tampered Packaging</div><div class="sp-dims">${seller.dims} / ${seller.weight}g</div></div></div>`;
   return cell;
 }
+function buildAjioLabel(row, index){
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const awb = String(row.awb_number || '');
+  const isFb = Boolean(row._isFallback);
+  const custName = String(row.customer_name || 'N/A');
+  const custAddr = String(row.customer_address || '');
+  const city = String(row.customer_city || '').toUpperCase();
+  const state = String(row.customer_state || '').toUpperCase();
+  const pincode = String(row.pincode || '');
+  const payType = String(row.payment_type || 'COD');
+  const collectAmt = String(row.collect_amount || '');
+  const addrType = String(row.address_type || 'HOME');
+  const origin = String(row.origin || pick(AJIO_ORIGINS));
+  const dest = String(row.destination || pick(AJIO_DESTS));
+  const routing = String(row.routing_code || pick(AJIO_ROUTING));
+
+  const shipNo = String(row.shipment_no || makeAjioDigits(awb, 10));
+  const hasOrd = Boolean(row.client_order_id && String(row.client_order_id).trim());
+  const orderId = hasOrd ? String(row.client_order_id).trim() : ('FN' + shipNo);
+  const maskOrd = isFb || !hasOrd;
+  const foOrderId = String(row.fo_order_id || ('FO' + shipNo));
+  const qty = String(row.qty || '1');
+
+  const cDef = AJIO_CONSIGNORS[index % AJIO_CONSIGNORS.length];
+  const cNode = String(row.consignor_node || cDef.node);
+  const cName = String(row.consignor_name || cDef.name);
+  const cAddr = String(row.consignor_address || cDef.lines.join(' '));
+  const cState = String(row.consignor_state || cDef.state);
+  const cPin = String(row.consignor_pin || cDef.pin);
+
+  const cell = document.createElement('div');
+  cell.className = 'grid-cell-2x2';
+  cell.innerHTML = `
+    <div class="aj-card">
+      ${isFb ? renderOverprintNoiseSvg(awb + '-aj-nz') : ''}
+      <div class="aj-top">
+        <div class="aj-shipto">
+          <div>
+            <div class="aj-shipto-title">Ship To:</div>
+            <div class="aj-shipto-name${isFb?' transit-worn-heavy':''}">${isFb ? overprintText(custName, awb+'-n') : escapeHtml(custName)}</div>
+            <div class="aj-shipto-addr${isFb?' transit-worn-heavy':''}">${isFb ? overprintText(custAddr, awb+'-a') : escapeHtml(custAddr)}</div>
+          </div>
+          <div>
+            <div class="aj-shipto-loc${isFb?' transit-worn-heavy':''}"><span>${escapeHtml(city)}</span><span>${escapeHtml(state)}</span></div>
+            <div class="aj-shipto-pin${isFb?' transit-worn-heavy':''}"><span>IN</span><span>${escapeHtml(pincode)}</span></div>
+            <div class="aj-addr-type">AddressType:${escapeHtml(addrType)}</div>
+          </div>
+        </div>
+        <div class="aj-top-right">
+          <div class="aj-logo">AJIO</div>
+          <div class="aj-pay-block">
+            <div class="aj-pay-row"><span>PaymentType:</span><span>${escapeHtml(payType)}</span></div>
+            <div class="aj-collect-row">Collect: ${escapeHtml(collectAmt)}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="aj-mid">
+        <div class="aj-bc-col">
+          <svg class="aj-bc-svg js-bc-ajio" data-awb="${escapeHtml(awb)}"></svg>
+          <div class="aj-awb-text">${escapeHtml(awb)}</div>
+        </div>
+        <div class="aj-carrier-col">
+          <div class="aj-carrier-top">
+            <div>Carrier Name:<strong>SHADOWFAX</strong></div>
+            <div>Carrier Service:<strong>SHADOWFAX - SURFACE</strong></div>
+          </div>
+          <div class="aj-sh-box">SH</div>
+        </div>
+      </div>
+
+      <div class="aj-route-row">
+        <div class="aj-route-cell">
+          <span class="aj-route-lbl">Origin :</span>
+          <span class="aj-route-val">${escapeHtml(origin)}</span>
+        </div>
+        <div class="aj-route-cell">
+          <span class="aj-route-lbl">Destination :</span>
+          <span class="aj-route-val">${escapeHtml(dest)}</span>
+        </div>
+        <div class="aj-route-cell">
+          <span class="aj-route-lbl">Routing Code:</span>
+          <span class="aj-route-val">${escapeHtml(routing)}</span>
+        </div>
+      </div>
+
+      <div class="aj-dm-row">
+        <div class="aj-dm-col">
+          <div class="aj-dm-box">${createDataMatrix(awb)}</div>
+        </div>
+        <div class="aj-meta-col">
+          <div class="aj-meta-item"><span class="aj-meta-k">Order ID</span><span class="aj-meta-v${maskOrd?' transit-worn':''}">${maskOrd ? overprintText(orderId, awb+'-ord') : escapeHtml(orderId)}</span></div>
+          <div class="aj-meta-item"><span class="aj-meta-k">Shipment #</span><span class="aj-meta-v${isFb?' transit-worn':''}">${isFb ? overprintText(shipNo, awb+'-sh') : escapeHtml(shipNo)}</span></div>
+          <div class="aj-meta-item"><span class="aj-meta-k">FO Order ID #</span><span class="aj-meta-v${isFb?' transit-worn':''}">${isFb ? overprintText(foOrderId, awb+'-fo') : escapeHtml(foOrderId)}</span></div>
+          <div class="aj-meta-item"><span class="aj-meta-k">Total Quantity</span><span class="aj-meta-v">${escapeHtml(qty)}</span></div>
+        </div>
+      </div>
+
+      <div class="aj-bot">
+        <div class="aj-consignor transit-worn">
+          <div>
+            <div class="aj-consignor-head">Consignor Node : ${escapeHtml(cNode)}</div>
+            <div class="aj-consignor-addr">${isFb ? overprintText(cName, awb+'-cn') : escapeHtml(cName)}<br>${isFb ? overprintText(cAddr, awb+'-ca') : escapeHtml(cAddr)}</div>
+          </div>
+          <div class="aj-consignor-loc"><span>${escapeHtml(cState)}</span><span>${escapeHtml(cPin)}</span></div>
+        </div>
+        <div class="aj-bot-right">
+          <div class="aj-bot-right-top"></div>
+          <div class="aj-bot-right-empty"></div>
+        </div>
+      </div>
+    </div>
+  `;
+  return cell;
+}
+function buildSaathStoreLabel(row, index){
+  const awb = String(row.awb_number || '');
+  const isFb = Boolean(row._isFallback);
+  const custName = String(row.customer_name || 'N/A');
+  const custAddr = String(row.customer_address || '');
+  const city = String(row.customer_city || 'Khammam');
+  const state = String(row.customer_state || 'Telangana');
+  const pincode = String(row.pincode || '507182');
+  const orderId = String(row.client_order_id || ('SS' + (87445 + index)));
+  const sku = String(row.sku || row.product_sku || ('SSP20' + String(index + 1).padStart(3, '0')));
+  const itemName = String(row.product_name || row.item_name || 'RootRise Soil Activator by SaathStore - Pack Of 2 @599');
+  const amount = String(row.collect_amount || row.amount || '599.00');
+  const invNo = String(row.invoice_number || ('SS' + (80365 + index)));
+  const routing = String(row.routing_code || 'S44');
+  const cell = document.createElement('div');
+  cell.className = 'grid-cell-2x2';
+  cell.innerHTML = `
+    <div class="ss-card">
+      ${isFb ? renderOverprintNoiseSvg(awb + '-ss-nz') : ''}
+      <div class="ss-top">
+        <div class="ss-brand">
+          <div class="ss-brand-title">Shadowfax DS 500</div>
+          <div class="ss-brand-sub">SaathStore</div>
+        </div>
+        <div class="ss-gstin">GSTIN: 24ABKCS5130K1Z8</div>
+      </div>
+      <div class="ss-barcode-band">
+        <svg class="ss-bc-svg js-bc-ss" data-awb="${escapeHtml(awb)}"></svg>
+        <div class="ss-bc-caption">Awb: ${escapeHtml(awb)} | Routing Code: ${escapeHtml(routing)}</div>
+      </div>
+      <div class="ss-mid">
+        <div class="ss-ship">
+          <div class="ss-ship-title">Shipping Address:</div>
+          <div class="${isFb?'transit-worn-heavy':''}"><b>${escapeHtml(custName)}</b></div>
+          <div class="${isFb?'transit-worn-heavy':''}">${escapeHtml(custAddr)}</div>
+          <div class="${isFb?'transit-worn-heavy':''}">${escapeHtml(city)}, ${escapeHtml(state)}</div>
+          <div class="${isFb?'transit-worn-heavy':''}">PINCODE-${escapeHtml(pincode)}</div>
+        </div>
+        <div class="ss-cod">
+          <div>AMOUNT TO BE</div>
+          <div>COLLECTED</div>
+          <div>(COD)</div>
+          <div style="margin-top:1.5mm">Rs ${escapeHtml(amount)}</div>
+        </div>
+      </div>
+      <div class="ss-meta-band">
+        <div class="ss-meta-left">
+          <div><b>ORDER ID:</b> ${escapeHtml(orderId)}</div>
+          <div><b>Tracking Id:</b> ${escapeHtml(awb)}</div>
+          <div><b>Order Date:</b> ${escapeHtml(new Date().toISOString().slice(0,10))}</div>
+        </div>
+        <div class="ss-meta-right">
+          <div><b>Weight:</b> 0.50 kg</div>
+          <div><b>Dimensions:</b> 23.00*21.00*5.00(cm)</div>
+          <div><b>Piece:</b> 1</div>
+        </div>
+      </div>
+      <div class="ss-items">
+        <div class="ss-items-head"><span>Item Name</span><span>SKU</span><span>Qty</span><span>Amount</span></div>
+        <div class="ss-items-row">
+          <span>${escapeHtml(itemName)}</span>
+          <span>${escapeHtml(sku)}</span>
+          <span>1</span>
+          <span>Rs. ${escapeHtml(amount)}</span>
+        </div>
+        <div class="ss-items-inv"><span>Invoice Number : ${escapeHtml(invNo)}</span><span>Total: Rs. ${escapeHtml(amount)}</span></div>
+      </div>
+      <div class="ss-foot">
+        <div><b>Return Add:</b> SaathStore Ahmedabad - 382480,</div>
+        <div><b>Sold By:</b> SaathStore · <b>Seller GSTIN:</b> 24ABKCS5130K1Z8</div>
+      </div>
+    </div>
+  `;
+  return cell;
+}
+
 function buildPlainBarcodeLabel(row){
   const awb = String(row.awb_number || '');
   const cell = document.createElement('div'); cell.className = 'grid-cell-2x4';
@@ -899,12 +1311,14 @@ function renderBarcodesInContainer(container){
   container.querySelectorAll('.js-bc-sd-ref').forEach(s => { try{ JsBarcode(s, s.dataset.ref, { format:'CODE128', displayValue:false, margin:0, width:1.4, height:32 }); }catch(e){} });
   container.querySelectorAll('.js-bc-sp-awb').forEach(s => { try{ JsBarcode(s, s.dataset.awb, { format:'CODE128', displayValue:false, margin:0, width:1.4, height:28 }); }catch(e){} });
   container.querySelectorAll('.js-bc-sp-ref').forEach(s => { try{ JsBarcode(s, s.dataset.ref, { format:'CODE128', displayValue:false, margin:0, width:1.4, height:25 }); }catch(e){} });
+  container.querySelectorAll('.js-bc-ajio').forEach(s => { try{ JsBarcode(s, s.dataset.awb, { format:'CODE128', displayValue:false, margin:0, width:2, height:62 }); }catch(e){} });
+  container.querySelectorAll('.js-bc-ss').forEach(s => { try{ JsBarcode(s, s.dataset.awb, { format:'CODE128', displayValue:false, margin:0, width:2, height:58 }); }catch(e){} });
   container.querySelectorAll('.js-bc-plain').forEach(s => { try{ JsBarcode(s, s.dataset.awb, { format:'CODE128', displayValue:false, margin:0, width:2.1, height:90 }); }catch(e){} });
 }
 function buildCategoryPagesElement(catKey, rows){
   const meta = CATEGORY_META[catKey], wrapper = document.createElement('div');
-  const pageClass = meta.grid === '2x3' ? 'a4-page-2x3' : 'a4-page-2x4';
-  const builder = catKey==='meesho'?buildMeeshoLabel:catKey==='snapdeal'?buildSnapdealLabel:catKey==='shiprocket'?buildShiprocketLabel:buildPlainBarcodeLabel;
+  const pageClass = meta.grid === '2x3' ? 'a4-page-2x3' : meta.grid === '2x2' ? 'a4-page-2x2' : 'a4-page-2x4';
+  const builder = catKey==='meesho'?buildMeeshoLabel:catKey==='snapdeal'?buildSnapdealLabel:catKey==='shiprocket'?buildShiprocketLabel:catKey==='saathstore'?buildSaathStoreLabel:catKey==='ajio'?buildAjioLabel:buildPlainBarcodeLabel;
   for(let i = 0; i < rows.length; i += meta.pageSize){
     const page = document.createElement('div'); page.className = pageClass;
     rows.slice(i, i + meta.pageSize).forEach((r, j) => page.appendChild(builder(r, i + j)));
@@ -919,10 +1333,10 @@ function generateLabels(){
   generatedRecords = records;
   const root = document.getElementById('print-root'); root.innerHTML = ''; root.hidden = false;
   document.getElementById('preview-placeholder').hidden = true;
-  const grouped = { meesho:[], snapdeal:[], shiprocket:[], plain:[] };
-  records.forEach(r => grouped[getLabelCategory(r.awb_number)].push(r));
+  const grouped = { meesho:[], snapdeal:[], shiprocket:[], saathstore:[], ajio:[], plain:[] };
+  records.forEach(r => grouped[getLabelCategory(r.awb_number, r)].push(r));
   let totalPages = 0;
-  ['meesho','snapdeal','shiprocket','plain'].forEach(catKey => {
+  ['meesho','snapdeal','shiprocket','saathstore','ajio','plain'].forEach(catKey => {
     const list = grouped[catKey], meta = CATEGORY_META[catKey], btn = document.getElementById(meta.btnId), count = list.length;
     if(!count){ if(btn){ btn.disabled = true; btn.textContent = `⇩ ${meta.label} PDF`; } return; }
     const pagesCount = Math.ceil(count / meta.pageSize); totalPages += pagesCount;
@@ -940,21 +1354,31 @@ function generateLabels(){
 function printCategoryPdf(catKey){
   const meta = CATEGORY_META[catKey];
   const block = document.querySelector(`#print-root .cat-group-block[data-cat="${catKey}"]`);
-  const count = generatedRecords.filter(r => getLabelCategory(r.awb_number) === catKey).length;
+  const count = generatedRecords.filter(r => getLabelCategory(r.awb_number, r) === catKey).length;
   if(!block || !count) return toast(`No ${meta.label} labels`);
   const baseName = getCategoryExportBaseName(catKey, count);
   document.body.dataset.printCat = catKey;
   document.title = baseName;
   toast(`Save as PDF: ${baseName}.pdf`);
+  const root = document.getElementById('print-root');
+  const origParent = root.parentNode;
+  const origNext = root.nextSibling;
+  document.body.appendChild(root);
+  let cleaned = false;
   const cleanup = () => {
+    if(cleaned) return;
+    cleaned = true;
     delete document.body.dataset.printCat;
     document.title = ORIGINAL_TITLE;
+    if(origParent){
+      origParent.insertBefore(root, origNext);
+    }
     window.removeEventListener('afterprint', cleanup);
   };
   window.addEventListener('afterprint', cleanup);
   requestAnimationFrame(() => {
     window.print();
-    setTimeout(cleanup, 1200);
+    setTimeout(cleanup, 1500);
   });
 }
 function init(){
@@ -969,17 +1393,18 @@ function init(){
   document.getElementById('select-all').addEventListener('change', e => { currentFilteredRecords().forEach(r => { const a = String(r.awb_number||''); e.target.checked ? selectedAwbs.add(a) : selectedAwbs.delete(a); }); renderTable(); });
   document.getElementById('btn-export').addEventListener('click', exportCsv);
   document.getElementById('btn-generate').addEventListener('click', generateLabels);
-  document.getElementById('btn-match-awbs').addEventListener('click', matchAwbList);
-  ['meesho','snapdeal','shiprocket','plain'].forEach(catKey => {
+  document.getElementById('btn-one-flow').addEventListener('click', runOneFlowPipeline);
+  ['meesho','snapdeal','shiprocket','saathstore','ajio','plain'].forEach(catKey => {
     const btn = document.getElementById(CATEGORY_META[catKey].btnId);
     if(btn) btn.addEventListener('click', () => printCategoryPdf(catKey));
   });
   document.getElementById('btn-clear-awbs').addEventListener('click', () => {
     document.getElementById('awb-batch-input').value = ''; document.getElementById('awb-file-input').value = '';
-    allRecords = []; selectedAwbs.clear(); generatedRecords = [];
+    allRecords = []; dtoShadowfaxRecords = []; selectedAwbs.clear(); generatedRecords = [];
     document.getElementById('print-root').innerHTML = ''; document.getElementById('print-root').hidden = true;
     document.getElementById('preview-placeholder').hidden = false; document.getElementById('preview-count').textContent = 'No labels generated';
-    ['meesho','snapdeal','shiprocket','plain'].forEach(k => { const b = document.getElementById(CATEGORY_META[k].btnId); if(b){ b.disabled = true; b.textContent = `⇩ ${CATEGORY_META[k].label} PDF`; } });
+    ['meesho','snapdeal','shiprocket','saathstore','ajio','plain'].forEach(k => { const b = document.getElementById(CATEGORY_META[k].btnId); if(b){ b.disabled = true; b.textContent = `⇩ ${CATEGORY_META[k].label} PDF`; } });
+    setOneFlowProgress(0, '⚡ Match, Extract & Generate', 'idle');
     populateClientFilter(); renderTable();
   });
   renderTable();
